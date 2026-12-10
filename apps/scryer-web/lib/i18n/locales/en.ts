@@ -9118,6 +9118,18 @@ const en: LocaleDictionary = {
   "scoring.systemRule": "System Rule",
   "scoring.rejected": "Rejected",
   "scoring.refreshOne": "Refresh score",
+  "nfo.create": "Create NFOs",
+  "nfo.onlyMissing": "Only missing",
+  "nfo.missingAndExisting": "Missing and existing",
+  "nfo.replaceWarning":
+    "Existing NFO files will be replaced when you choose Missing and existing.",
+  "nfo.failed": "Could not start NFO generation.",
+  "jobs.builtin.NfoGeneration.name": "Create NFOs",
+  "jobs.builtin.NfoGeneration.description": "Create NFOs for selected titles.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED":
+    "Select between 1 and 1000 titles.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "The NFO queue is full.",
+  "error.reason.JOB_NFO_ITEM_BUSY": "A selected title or file is busy.",
   "scoring.refreshSelected": "Refresh scores",
   "scoring.refreshFailed":
     "Could not refresh scores. Check your selection and permissions.",

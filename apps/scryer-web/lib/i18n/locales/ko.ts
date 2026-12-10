@@ -9033,6 +9033,19 @@ const ko: LocaleDictionary = {
   "scoring.systemRule": "시스템 규칙",
   "scoring.rejected": "거부됨",
   "scoring.refreshOne": "점수 새로 고침",
+  "nfo.create": "NFO 생성",
+  "nfo.onlyMissing": "없는 항목만",
+  "nfo.missingAndExisting": "없는 항목과 기존 항목",
+  "nfo.replaceWarning":
+    "없는 항목과 기존 항목을 선택하면 기존 NFO 파일을 덮어씁니다.",
+  "nfo.failed": "NFO 생성을 시작하지 못했습니다.",
+  "jobs.builtin.NfoGeneration.name": "NFO 생성",
+  "jobs.builtin.NfoGeneration.description":
+    "선택한 작품의 NFO 파일을 생성합니다.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED":
+    "작품을 1개에서 1000개까지 선택하세요.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFO 대기열이 가득 찼습니다.",
+  "error.reason.JOB_NFO_ITEM_BUSY": "선택한 작품 또는 파일이 사용 중입니다.",
   "scoring.refreshSelected": "점수 새로 고침",
   "scoring.refreshFailed":
     "점수를 새로 고칠 수 없습니다. 선택 항목과 권한을 확인하세요.",

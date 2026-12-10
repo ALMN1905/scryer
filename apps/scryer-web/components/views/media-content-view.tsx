@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CreateNfoButton } from "@/components/common/create-nfo-button";
 import { PANEL_ICON_TILE_CLASS } from "@/lib/utils/panel-styles";
 import {
   RefreshScoresButton,
@@ -4558,6 +4559,13 @@ export function MediaContentView({
                             disabled={bulkActionBusy}
                             size="default"
                             className="flex-1 justify-center gap-2"
+                          />
+                        ) : null}
+                        {canManageTitle ? (
+                          <CreateNfoButton
+                            titleIds={[...selectedTitleIds]}
+                            disabled={bulkActionBusy}
+                            className="justify-center gap-2"
                           />
                         ) : null}
                         {canRenameSelectedTitles ? (

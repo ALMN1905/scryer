@@ -65,6 +65,8 @@ pub enum JobKeyValue {
     MediaFileDeletion,
     /// On-demand file score refresh.
     MediaFileRescore,
+    /// On-demand generation of NFO sidecars.
+    NfoGeneration,
     /// Recycle-bin restore.
     RecycleBinRestore,
     /// Recycle-bin purge.

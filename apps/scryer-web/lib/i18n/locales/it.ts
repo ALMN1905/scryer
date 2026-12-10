@@ -9339,6 +9339,18 @@ const it: LocaleDictionary = {
   "scoring.systemRule": "Regola di sistema",
   "scoring.rejected": "Rifiutata",
   "scoring.refreshOne": "Aggiorna punteggio",
+  "nfo.create": "Crea NFO",
+  "nfo.onlyMissing": "Solo mancanti",
+  "nfo.missingAndExisting": "Mancanti ed esistenti",
+  "nfo.replaceWarning":
+    "I file NFO esistenti saranno sostituiti scegliendo Mancanti ed esistenti.",
+  "nfo.failed": "Impossibile avviare la creazione degli NFO.",
+  "jobs.builtin.NfoGeneration.name": "Crea NFO",
+  "jobs.builtin.NfoGeneration.description":
+    "Crea file NFO per i titoli selezionati.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Seleziona da 1 a 1000 titoli.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "La coda NFO è piena.",
+  "error.reason.JOB_NFO_ITEM_BUSY": "Un titolo o file selezionato è occupato.",
   "scoring.refreshSelected": "Aggiorna punteggi",
   "scoring.refreshFailed":
     "Impossibile aggiornare i punteggi. Controlla la selezione e i permessi.",

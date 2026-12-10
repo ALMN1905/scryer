@@ -759,3 +759,8 @@ export function useJobRunToasts(): JobRunToastContextValue {
 
   return context;
 }
+
+/** For controls that can render outside the provider, as in isolated panels. */
+export function useJobRunToastsOptional() {
+  return React.useContext(JobRunToastContext);
+}

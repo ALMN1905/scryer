@@ -3000,6 +3000,27 @@ impl TitleRepository for TitleStore {
         Ok(credits.remove(title_id).unwrap_or_default())
     }
 
+    async fn list_title_credits(
+        &self,
+        title_ids: &[String],
+    ) -> AppResult<Vec<(String, Vec<TitleCredit>)>> {
+        let (ids, per_statement) = id_list_statements(
+            title_ids,
+            1,
+            0,
+            max_binds(&self.datastore.read_exec()),
+            TITLE_ID_LIST_BIND_CHUNK,
+        );
+        let mut credits = std::collections::BTreeMap::new();
+        for chunk in ids.chunks(per_statement) {
+            credits.extend(load_title_credits(self.datastore.read_exec(), chunk).await?);
+        }
+        Ok(title_ids
+            .iter()
+            .map(|id| (id.clone(), credits.get(id).cloned().unwrap_or_default()))
+            .collect())
+    }
+
     async fn get_by_facet_and_slug(
         &self,
         facet: MediaFacet,

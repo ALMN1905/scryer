@@ -9328,6 +9328,19 @@ const de: LocaleDictionary = {
   "scoring.systemRule": "Systemregel",
   "scoring.rejected": "Abgelehnt",
   "scoring.refreshOne": "Punktzahl aktualisieren",
+  "nfo.create": "NFOs erstellen",
+  "nfo.onlyMissing": "Nur fehlende",
+  "nfo.missingAndExisting": "Fehlende und vorhandene",
+  "nfo.replaceWarning":
+    "Bei Fehlende und vorhandene werden vorhandene NFO-Dateien ersetzt.",
+  "nfo.failed": "Die NFO-Erstellung konnte nicht gestartet werden.",
+  "jobs.builtin.NfoGeneration.name": "NFOs erstellen",
+  "jobs.builtin.NfoGeneration.description":
+    "NFO-Dateien für ausgewählte Titel erstellen.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Wähle 1 bis 1000 Titel aus.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Die NFO-Warteschlange ist voll.",
+  "error.reason.JOB_NFO_ITEM_BUSY":
+    "Ein ausgewählter Titel oder eine Datei wird verwendet.",
   "scoring.refreshSelected": "Punktzahlen aktualisieren",
   "scoring.refreshFailed":
     "Punktzahlen konnten nicht aktualisiert werden. Prüfe deine Auswahl und Berechtigungen.",

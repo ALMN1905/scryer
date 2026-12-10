@@ -2,6 +2,7 @@ import * as React from "react";
 import { useClient } from "urql";
 
 import { ChangeTitleFolderCard } from "@/components/common/change-title-folder-card";
+import { CreateNfoButton } from "@/components/common/create-nfo-button";
 import { FixTitleMatchSettingsCard } from "@/components/common/fix-title-match-settings-card";
 import { TitleQualityProfileSettingsRows } from "@/components/common/title-quality-profiles-control";
 import {
@@ -211,6 +212,7 @@ export function TitleSettingsPanel({
                 onTitleChanged={onTitleChanged}
                 compact
               />
+              <CreateNfoButton titleIds={[title.id]} />
               {footerActions}
             </div>
             {footerContent ? (

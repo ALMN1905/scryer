@@ -1,10 +1,11 @@
 use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::{Reader, Writer};
 use scryer_domain::{Episode, Title};
+use std::collections::HashMap;
 use std::io::Cursor;
 
 use crate::disk::reason::DISK_DESTINATION_EXISTS;
-use crate::disk::{Disk, DiskError, Link, LinkOutcome, Open, Parents, Remove};
+use crate::disk::{Access, Disk, DiskError, Link, LinkOutcome, Open, Parents, Remove, Replace};
 use std::path::Path;
 
 // ---------------------------------------------------------------------------
@@ -554,6 +555,22 @@ pub(crate) fn render_episodes_nfo(
     }
 
     finish_xml(buf)
+}
+
+/// Resolve every episode linked to a file before writing its sidecar. A
+/// partial mapping must not silently produce a misleading multi-episode NFO.
+#[allow(dead_code)]
+pub(crate) fn resolve_nfo_episodes(
+    episode_ids: &[String],
+    episodes: &HashMap<String, Episode>,
+) -> Option<Vec<Episode>> {
+    if episode_ids.is_empty() {
+        return None;
+    }
+    episode_ids
+        .iter()
+        .map(|id| episodes.get(id).cloned())
+        .collect()
 }
 
 /// Render a Kodi/Jellyfin-compatible `<episodedetails>` NFO for a series movie.
@@ -1258,11 +1275,25 @@ fn push_optional_non_empty_line(out: &mut String, key: &str, value: Option<&str>
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum NfoWriteOutcome {
     Written,
-    /// A file was already there. Scryer never replaces one: whatever is on
-    /// disk is either an operator's own metadata or a media server's, and
-    /// neither is ours to overwrite.
+    /// A file was already there and the missing-only policy kept it.
     SkippedExisting,
     Failed,
+}
+
+/// The explicit choice made for a manual NFO generation run. Imports do not
+/// use this mode and retain their existing never-replace behavior.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum NfoWriteMode {
+    MissingOnly,
+    ReplaceExisting,
+}
+
+#[allow(dead_code)]
+pub(crate) async fn write_nfo(path: &Path, content: &str, mode: NfoWriteMode) -> NfoWriteOutcome {
+    match mode {
+        NfoWriteMode::MissingOnly => write_nfo_if_absent(path, content).await,
+        NfoWriteMode::ReplaceExisting => replace_nfo(path, content).await,
+    }
 }
 
 /// Write `content` to `path` only if nothing is there.
@@ -1294,6 +1325,28 @@ pub(crate) async fn write_nfo_if_absent(path: &Path, content: &str) -> NfoWriteO
     }
     let published = disk.link(&staged, path, Link::Hard).await;
     publish_staged(&disk, published, &staged, path, content).await
+}
+
+/// Publish a complete replacement only after its temporary sibling is synced.
+/// This is reserved for an explicit operator request to replace sidecars;
+/// imports continue to use `write_nfo_if_absent`.
+pub(crate) async fn replace_nfo(path: &Path, content: &str) -> NfoWriteOutcome {
+    let disk = Disk::process();
+    match disk
+        .write_atomic(
+            path,
+            content.as_bytes().to_vec(),
+            Replace::Allowed,
+            Access::Default,
+        )
+        .await
+    {
+        Ok(_) => NfoWriteOutcome::Written,
+        Err(error) => {
+            tracing::warn!(error = %error, path = %path.display(), "failed to publish NFO sidecar");
+            NfoWriteOutcome::Failed
+        }
+    }
 }
 
 /// Finish publishing the staged content to `path` after its hard link came
@@ -2766,6 +2819,96 @@ Pattern: Bonus/Bonus {sp,1-3,+4}.mp4
     // -----------------------------------------------------------------------
 
     #[test]
+    fn nfo_episode_mapping_requires_every_linked_episode() {
+        let first = make_episode();
+        let mut second = make_episode();
+        second.id = "e2".into();
+        let episodes = HashMap::from([
+            (first.id.clone(), first.clone()),
+            (second.id.clone(), second.clone()),
+        ]);
+        assert_eq!(
+            resolve_nfo_episodes(&[second.id.clone(), first.id.clone()], &episodes),
+            Some(vec![second, first.clone()])
+        );
+        assert_eq!(
+            resolve_nfo_episodes(&[first.id, "unknown".into()], &episodes),
+            None
+        );
+        assert_eq!(resolve_nfo_episodes(&[], &episodes), None);
+    }
+
+    #[test]
+    fn selected_file_nfo_requires_complete_episode_mapping() {
+        use crate::library::nfo_generation::{NfoRenderRefusal, render_file_sidecar};
+        let title = populated_series_title();
+        let mut first = make_episode();
+        first.id = "e1".into();
+        first.title_id = title.id.clone();
+        first.episode_number = Some("1".into());
+        let mut second = first.clone();
+        second.id = "e2".into();
+        second.episode_number = Some("2".into());
+        let file = crate::TitleMediaFile {
+            id: "file".into(),
+            title_id: title.id.clone(),
+            ..Default::default()
+        };
+        let episodes = HashMap::from([(first.id.clone(), first), (second.id.clone(), second)]);
+        let ids = vec!["e2".into(), "e1".into()];
+        let ratings = scryer_domain::TitleRatingSummary::default();
+        let xml = render_file_sidecar(
+            &title,
+            &file,
+            &ids,
+            &episodes,
+            &HashMap::new(),
+            &ratings,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(xml.matches("<episodedetails>").count(), 2);
+        assert!(
+            xml.find("<episode>1</episode>").unwrap() < xml.find("<episode>2</episode>").unwrap()
+        );
+        assert_eq!(
+            render_file_sidecar(
+                &title,
+                &file,
+                &["missing".into()],
+                &episodes,
+                &HashMap::new(),
+                &ratings,
+                &[]
+            ),
+            Err(NfoRenderRefusal::MissingEpisodes)
+        );
+    }
+
+    #[test]
+    fn selected_file_sidecar_stays_inside_owned_title_folder() {
+        use crate::library::nfo_generation::owned_file_sidecar_path;
+        let mut title = populated_movie_title();
+        title.folder_path = Some("/library/Movie".into());
+        let mut file = crate::TitleMediaFile {
+            title_id: title.id.clone(),
+            file_path: "/library/Movie/Movie.mkv".into(),
+            ..Default::default()
+        };
+        let roots = vec!["/library".to_owned()];
+        assert_eq!(
+            owned_file_sidecar_path(&title, &file, &roots),
+            Some(std::path::PathBuf::from("/library/Movie/Movie.nfo"))
+        );
+        file.file_path = "/library/Other/Movie.mkv".into();
+        assert_eq!(owned_file_sidecar_path(&title, &file, &roots), None);
+        file.file_path = "/library/Movie/Movie.nfo".into();
+        assert_eq!(owned_file_sidecar_path(&title, &file, &roots), None);
+        title.folder_path = Some("/library".into());
+        assert_eq!(owned_file_sidecar_path(&title, &file, &roots), None);
+    }
+
+    #[test]
     fn multi_episode_file_renders_one_root_per_episode() {
         let title = populated_series_title();
         let mut first = make_episode();
@@ -3127,6 +3270,50 @@ Pattern: Bonus/Bonus {sp,1-3,+4}.mp4
 
         assert_eq!(outcome, NfoWriteOutcome::Written);
         assert_eq!(stdfs::read_to_string(&path).unwrap(), "<episodedetails/>\n");
+    }
+
+    #[tokio::test]
+    async fn replace_nfo_creates_and_replaces_without_touching_other_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("movie.nfo");
+        let other = dir.path().join("movie.mkv");
+        stdfs::write(&other, "media").unwrap();
+        assert_eq!(replace_nfo(&path, "first").await, NfoWriteOutcome::Written);
+        assert_eq!(replace_nfo(&path, "second").await, NfoWriteOutcome::Written);
+        assert_eq!(stdfs::read_to_string(&path).unwrap(), "second");
+        assert_eq!(stdfs::read_to_string(&other).unwrap(), "media");
+        assert_eq!(stdfs::read_dir(dir.path()).unwrap().count(), 2);
+    }
+
+    #[tokio::test]
+    async fn explicit_nfo_mode_controls_whether_existing_content_is_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("movie.nfo");
+        stdfs::write(&path, "original").unwrap();
+        assert_eq!(
+            write_nfo(&path, "new", NfoWriteMode::MissingOnly).await,
+            NfoWriteOutcome::SkippedExisting
+        );
+        assert_eq!(stdfs::read_to_string(&path).unwrap(), "original");
+        assert_eq!(
+            write_nfo(&path, "new", NfoWriteMode::ReplaceExisting).await,
+            NfoWriteOutcome::Written
+        );
+        assert_eq!(stdfs::read_to_string(&path).unwrap(), "new");
+    }
+
+    #[tokio::test]
+    async fn replace_nfo_preserves_existing_directory_on_publish_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("movie.nfo");
+        stdfs::create_dir(&path).unwrap();
+        stdfs::write(path.join("keep"), "original").unwrap();
+        assert_eq!(replace_nfo(&path, "new").await, NfoWriteOutcome::Failed);
+        assert_eq!(
+            stdfs::read_to_string(path.join("keep")).unwrap(),
+            "original"
+        );
+        assert_eq!(stdfs::read_dir(dir.path()).unwrap().count(), 1);
     }
 
     #[tokio::test]

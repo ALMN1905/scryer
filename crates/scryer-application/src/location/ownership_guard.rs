@@ -610,6 +610,14 @@ pub const RENAME_APPLY_ENTRY: GuardedEntry = GuardedEntry {
     constant: "RENAME_APPLY_ENTRY",
 };
 
+/// Explicit NFO writes must not race a location operation holding the title.
+pub const NFO_GENERATION_ENTRY: GuardedEntry = GuardedEntry {
+    action: GuardedAction::MediaFileMutation,
+    module: "library/nfo_generation.rs",
+    function: "acquire_nfo_leases",
+    constant: "NFO_GENERATION_ENTRY",
+};
+
 /// Shared per-title execution for explicit single and bulk deletion.
 pub const TITLE_DELETE_ENTRY: GuardedEntry = GuardedEntry {
     action: GuardedAction::TitleDelete,
@@ -851,6 +859,7 @@ pub const GUARDED_ENTRIES: &[&GuardedEntry] = &[
     &FILM_FILE_FOLLOW_ENTRY,
     &MANUAL_IMPORT_ENTRY,
     &RENAME_APPLY_ENTRY,
+    &NFO_GENERATION_ENTRY,
     &TITLE_DELETE_ENTRY,
     &MEDIA_FILE_DELETE_ENTRY,
     &MEDIA_FILE_PRIMARY_ENTRY,

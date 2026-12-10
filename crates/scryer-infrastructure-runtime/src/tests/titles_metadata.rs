@@ -2930,6 +2930,20 @@ async fn assert_title_credits_replacement(
         stored, credits,
         "every credit kind is cached verbatim in SMG order"
     );
+    let batch = TitleRepository::list_title_credits(
+        catalog,
+        &[title.id.clone(), "missing-title".into(), title.id.clone()],
+    )
+    .await?;
+    assert_eq!(
+        batch,
+        vec![
+            (title.id.clone(), credits.clone()),
+            ("missing-title".into(), Vec::new()),
+            (title.id.clone(), credits.clone()),
+        ],
+        "batch reads retain credit order, empty titles, and repeated ids"
+    );
 
     TitleRepository::update_title_hydrated_metadata(
         catalog,

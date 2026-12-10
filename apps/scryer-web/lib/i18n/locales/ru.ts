@@ -12689,6 +12689,18 @@ const ru: LocaleDictionary = {
   "scoring.systemRule": "Системное правило",
   "scoring.rejected": "Отклонён",
   "scoring.refreshOne": "Пересчитать баллы",
+  "nfo.create": "Создать NFO",
+  "nfo.onlyMissing": "Только отсутствующие",
+  "nfo.missingAndExisting": "Отсутствующие и существующие",
+  "nfo.replaceWarning":
+    "При выборе этого варианта существующие файлы NFO будут заменены.",
+  "nfo.failed": "Не удалось запустить создание NFO.",
+  "jobs.builtin.NfoGeneration.name": "Создать NFO",
+  "jobs.builtin.NfoGeneration.description":
+    "Создать файлы NFO для выбранных записей.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Выберите от 1 до 1000 записей.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Очередь создания NFO заполнена.",
+  "error.reason.JOB_NFO_ITEM_BUSY": "Выбранная запись или файл заняты.",
   "scoring.refreshSelected": "Пересчитать баллы",
   "scoring.refreshFailed":
     "Не удалось пересчитать баллы. Проверьте выбранные элементы и права доступа.",

@@ -9246,6 +9246,19 @@ const nl: LocaleDictionary = {
   "scoring.systemRule": "Systeemregel",
   "scoring.rejected": "Afgewezen",
   "scoring.refreshOne": "Score vernieuwen",
+  "nfo.create": "NFO’s maken",
+  "nfo.onlyMissing": "Alleen ontbrekende",
+  "nfo.missingAndExisting": "Ontbrekende en bestaande",
+  "nfo.replaceWarning":
+    "Bestaande NFO-bestanden worden vervangen als je Ontbrekende en bestaande kiest.",
+  "nfo.failed": "NFO’s maken kon niet worden gestart.",
+  "jobs.builtin.NfoGeneration.name": "NFO’s maken",
+  "jobs.builtin.NfoGeneration.description":
+    "Maak NFO-bestanden voor geselecteerde titels.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecteer 1 tot 1000 titels.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "De NFO-wachtrij is vol.",
+  "error.reason.JOB_NFO_ITEM_BUSY":
+    "Een geselecteerde titel of bestand is bezet.",
   "scoring.refreshSelected": "Scores vernieuwen",
   "scoring.refreshFailed":
     "Kan scores niet vernieuwen. Controleer je selectie en rechten.",

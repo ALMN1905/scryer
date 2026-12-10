@@ -9405,6 +9405,20 @@ const fr: LocaleDictionary = {
   "scoring.systemRule": "Règle système",
   "scoring.rejected": "Rejetée",
   "scoring.refreshOne": "Actualiser le score",
+  "nfo.create": "Créer les NFO",
+  "nfo.onlyMissing": "Manquants seulement",
+  "nfo.missingAndExisting": "Manquants et existants",
+  "nfo.replaceWarning":
+    "Les fichiers NFO existants seront remplacés si vous choisissez Manquants et existants.",
+  "nfo.failed": "Impossible de lancer la création des NFO.",
+  "jobs.builtin.NfoGeneration.name": "Créer les NFO",
+  "jobs.builtin.NfoGeneration.description":
+    "Créer des fichiers NFO pour les titres sélectionnés.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED":
+    "Sélectionnez entre 1 et 1000 titres.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "La file d’attente NFO est pleine.",
+  "error.reason.JOB_NFO_ITEM_BUSY":
+    "Un titre ou fichier sélectionné est occupé.",
   "scoring.refreshSelected": "Actualiser les scores",
   "scoring.refreshFailed":
     "Impossible d'actualiser les scores. Vérifiez votre sélection et vos permissions.",

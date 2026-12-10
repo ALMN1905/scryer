@@ -11565,6 +11565,10 @@ enum JobKeyValue {
 	"""
 	MEDIA_FILE_RESCORE
 	"""
+	On-demand NFO sidecar generation.
+	"""
+	NFO_GENERATION
+	"""
 	Recycle-bin restore.
 	"""
 	RECYCLE_BIN_RESTORE
@@ -23836,6 +23840,14 @@ type MutationRoot {
 		"""
 		selection: FileScoreSelectionInput!
 	): JobRunPayload!
+	"""
+	Create missing NFOs or explicitly replace existing NFOs for titles.
+	"""
+	startNfoGeneration(titleIds: [ID!]!, replaceExisting: Boolean!): JobRunPayload!
+	"""
+	Cancel a generation job started by this user.
+	"""
+	cancelNfoGeneration(runId: ID!): Boolean!
 	"""
 	Cancel queued or active scoring work, retaining evaluations already saved.
 	"""

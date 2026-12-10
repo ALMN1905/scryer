@@ -6131,6 +6131,19 @@ const cs: LocaleDictionary = {
   "scoring.systemRule": "Systémové pravidlo",
   "scoring.rejected": "Zamítnuto",
   "scoring.refreshOne": "Obnovit skóre",
+  "nfo.create": "Vytvořit NFO",
+  "nfo.onlyMissing": "Pouze chybějící",
+  "nfo.missingAndExisting": "Chybějící i stávající",
+  "nfo.replaceWarning":
+    "Při volbě Chybějící i stávající budou stávající soubory NFO nahrazeny.",
+  "nfo.failed": "Vytváření NFO se nepodařilo spustit.",
+  "jobs.builtin.NfoGeneration.name": "Vytvořit NFO",
+  "jobs.builtin.NfoGeneration.description":
+    "Vytvoří soubory NFO pro vybrané tituly.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Vyberte 1 až 1000 titulů.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Fronta NFO je plná.",
+  "error.reason.JOB_NFO_ITEM_BUSY":
+    "Vybraný titul nebo soubor je zaneprázdněn.",
   "scoring.refreshSelected": "Obnovit skóre",
   "scoring.refreshFailed":
     "Skóre se nepodařilo obnovit. Zkontrolujte výběr a oprávnění.",

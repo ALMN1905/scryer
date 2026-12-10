@@ -3225,6 +3225,18 @@ pub trait TitleRepository: Send + Sync {
     async fn get_title_credits(&self, _title_id: &str) -> AppResult<Vec<TitleCredit>> {
         Ok(Vec::new())
     }
+    /// Credits for a bounded selection of titles, preserving each title's
+    /// billing order. SQL repositories read the selection in batches.
+    async fn list_title_credits(
+        &self,
+        title_ids: &[String],
+    ) -> AppResult<Vec<(String, Vec<TitleCredit>)>> {
+        let mut credits = Vec::with_capacity(title_ids.len());
+        for title_id in title_ids {
+            credits.push((title_id.clone(), self.get_title_credits(title_id).await?));
+        }
+        Ok(credits)
+    }
     async fn get_by_facet_and_slug(
         &self,
         facet: MediaFacet,
@@ -5076,6 +5088,19 @@ pub trait ShowRepository: Send + Sync {
         &self,
         link_id: &str,
     ) -> AppResult<Option<scryer_domain::SeriesMovieLink>>;
+    /// Read specific series-movie links for a bounded page of media files.
+    async fn get_series_movie_links_by_ids(
+        &self,
+        ids: &[String],
+    ) -> AppResult<Vec<scryer_domain::SeriesMovieLink>> {
+        let mut links = Vec::with_capacity(ids.len());
+        for id in ids {
+            if let Some(link) = self.get_series_movie_link_by_id(id).await? {
+                links.push(link);
+            }
+        }
+        Ok(links)
+    }
     /// The film file links that involve any of `title_ids`, as the series or
     /// as the movie title. The default holds none.
     async fn list_film_file_links_for_titles(
@@ -11372,6 +11397,18 @@ pub struct MediaFileHashCandidate {
 
 #[async_trait]
 pub trait MediaFileRepository: Send + Sync {
+    /// A bounded, ordered page of live file ids for NFO generation. The
+    /// cursor is the last `(title_id, file_id)` returned by the previous page.
+    async fn nfo_generation_page(
+        &self,
+        _title_ids: &[String],
+        _after_title: &str,
+        _after_file: &str,
+    ) -> AppResult<Vec<(String, String)>> {
+        Err(AppError::Repository(
+            "NFO generation selection is unavailable".into(),
+        ))
+    }
     /// Stable, bounded pages of files in an explicit score-refresh selection.
     async fn score_refresh_page(
         &self,
@@ -11440,6 +11477,21 @@ pub trait MediaFileRepository: Send + Sync {
         ids.sort();
         ids.dedup();
         Ok(ids)
+    }
+
+    /// Episode links for a bounded page of files, grouped by file id.
+    async fn list_file_episode_ids(
+        &self,
+        files: &[TitleMediaFile],
+    ) -> AppResult<Vec<(String, Vec<String>)>> {
+        let mut result = Vec::with_capacity(files.len());
+        for file in files {
+            result.push((
+                file.id.clone(),
+                self.score_evaluation_episode_ids(file).await?,
+            ));
+        }
+        Ok(result)
     }
 
     /// Catalog an import's destination, or reuse the row already there, in
@@ -12134,6 +12186,18 @@ pub trait MediaFileRepository: Send + Sync {
     async fn mark_scan_failed(&self, file_id: &str, error: &str) -> AppResult<()>;
 
     async fn get_media_file_by_id(&self, file_id: &str) -> AppResult<Option<TitleMediaFile>>;
+
+    /// Read a bounded selection of file records. SQL implementations batch
+    /// the ids; the default supports in-memory repositories.
+    async fn list_media_files_by_ids(&self, file_ids: &[String]) -> AppResult<Vec<TitleMediaFile>> {
+        let mut files = Vec::with_capacity(file_ids.len());
+        for id in file_ids {
+            if let Some(file) = self.get_media_file_by_id(id).await? {
+                files.push(file);
+            }
+        }
+        Ok(files)
+    }
 
     /// `(file id, title id)` for each of `file_ids` that has a row, the
     /// owner `get_media_file_by_id` reports. Order is not guaranteed. SQL

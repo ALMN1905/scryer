@@ -759,6 +759,37 @@ impl BackupExecutionGuardTable {
         let lock = self.lock_for_key(key.to_string()).await;
         lock.try_lock_owned().ok()
     }
+
+    /// Reserve distinct keys without rescanning the guard table per item.
+    /// If any key is busy, all guards acquired by this call are released.
+    pub async fn try_acquire_many(
+        &self,
+        keys: &[String],
+    ) -> Option<Vec<tokio::sync::OwnedMutexGuard<()>>> {
+        let mut seen = std::collections::HashSet::with_capacity(keys.len());
+        if keys.iter().any(|key| !seen.insert(key)) {
+            return None;
+        }
+        let locks = {
+            let mut table = self.locks.lock().await;
+            table.retain(|_, lock| lock.strong_count() > 0);
+            keys.iter()
+                .map(|key| {
+                    if let Some(existing) = table.get(key).and_then(std::sync::Weak::upgrade) {
+                        existing
+                    } else {
+                        let created = Arc::new(tokio::sync::Mutex::new(()));
+                        table.insert(key.clone(), Arc::downgrade(&created));
+                        created
+                    }
+                })
+                .collect::<Vec<_>>()
+        };
+        locks
+            .into_iter()
+            .map(|lock| lock.try_lock_owned().ok())
+            .collect()
+    }
 }
 
 #[derive(Clone, Default)]
@@ -788,6 +819,33 @@ impl PluginOperationGuardTable {
 #[cfg(test)]
 mod missing_claim_tests {
     use super::*;
+
+    #[tokio::test]
+    async fn batch_interactive_guards_release_every_acquisition_on_conflict() {
+        let guards = InteractiveOperationGuardTable::default();
+        let occupied = guards.try_acquire("busy").await.unwrap();
+        assert!(
+            guards
+                .try_acquire_many(&["free".into(), "busy".into()])
+                .await
+                .is_none()
+        );
+        assert!(guards.try_acquire("free").await.is_some());
+        assert!(guards.try_acquire("busy").await.is_none());
+        drop(occupied);
+        assert!(
+            guards
+                .try_acquire_many(&["free".into(), "busy".into()])
+                .await
+                .is_some()
+        );
+        assert!(
+            guards
+                .try_acquire_many(&["same".into(), "same".into()])
+                .await
+                .is_none()
+        );
+    }
 
     #[test]
     fn missing_claim_releases_only_its_own_accepted_job() {

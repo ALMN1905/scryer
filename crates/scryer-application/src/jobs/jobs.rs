@@ -938,7 +938,8 @@ impl AppUseCase {
             | JobKey::LibraryScanMovies
             | JobKey::LibraryScanSeries
             | JobKey::LibraryScanAnime => Ok(true),
-            JobKey::MediaFileRescore
+            JobKey::NfoGeneration
+            | JobKey::MediaFileRescore
             | JobKey::MediaFileDeletion
             | JobKey::RecycleBinRestore
             | JobKey::RecycleBinPurge => {
@@ -958,7 +959,8 @@ impl AppUseCase {
                         }
                         vec![library_id]
                     }
-                    (JobKey::MediaFileRescore, "media_file_rescore")
+                    (JobKey::NfoGeneration, "nfo_generation")
+                    | (JobKey::MediaFileRescore, "media_file_rescore")
                     | (JobKey::RecycleBinRestore, "recycle_bin_restore_batch")
                     | (JobKey::RecycleBinPurge, "recycle_bin_purge_batch") => {
                         let Some((library_ids, batch_size)) = remainder.rsplit_once(':') else {
@@ -1051,6 +1053,7 @@ impl AppUseCase {
                     | JobKey::AcquisitionSearch
                     | JobKey::MediaFileDeletion
                     | JobKey::MediaFileRescore
+                    | JobKey::NfoGeneration
                     | JobKey::RecycleBinRestore
                     | JobKey::RecycleBinPurge
             )
@@ -2483,6 +2486,10 @@ impl AppUseCase {
             JobKey::MediaFileRescore => Err(AppError::validation_refused(
                 crate::error_reasons::jobs::SELECT_FILES_SEASONS_TITLES_REFRESH_SCORES,
                 "select files, seasons, or titles to refresh scores",
+            )),
+            JobKey::NfoGeneration => Err(AppError::validation_refused(
+                crate::error_reasons::jobs::NFO_SELECTION_REQUIRED,
+                "select titles and an NFO write mode",
             )),
             JobKey::RecycleBinRestore => Err(AppError::validation_refused(
                 crate::error_reasons::jobs::RECYCLE_RESTORE_JOBS_INVALID,

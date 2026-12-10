@@ -195,6 +195,31 @@ impl ShowRepository for ShowStore {
         get_series_movie_link_by_id_query(self.read_target(), link_id).await
     }
 
+    async fn get_series_movie_links_by_ids(
+        &self,
+        ids: &[String],
+    ) -> AppResult<Vec<SeriesMovieLink>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let target = self.read_target();
+        let (ids, per_statement) =
+            id_list_statements(ids, 1, 0, max_binds_for_target(target), SQL_BIND_CHUNK);
+        let mut links = Vec::new();
+        for chunk in ids.chunks(per_statement) {
+            let sql = format!(
+                "SELECT {SERIES_MOVIE_LINK_COLUMNS} FROM series_movie_links sml INNER JOIN movie_entities me ON me.id = sml.movie_entity_id WHERE sml.id IN ({})",
+                bind_placeholders(chunk.len())
+            );
+            let args = chunk.iter().cloned().map(SqlArg::Text).collect::<Vec<_>>();
+            for row in SqlRuntime::fetch_all(SqlExec::Target(target), &sql, &args).await? {
+                links.push(row_to_series_movie_link(&row)?);
+            }
+        }
+        attach_movie_entity_ratings(SqlExec::Target(target), &mut links).await?;
+        Ok(links)
+    }
+
     async fn list_film_file_links_for_titles(
         &self,
         title_ids: &[String],

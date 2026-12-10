@@ -2687,6 +2687,7 @@ pub struct AppRuntimeLibraryState {
 #[derive(Clone)]
 pub struct AppRuntimeJobState {
     pub(crate) score_refresh: Arc<crate::quality::evaluations::ScoreRefreshRuntime>,
+    pub(crate) nfo_generation: Arc<crate::library::nfo_generation::NfoGenerationRuntime>,
     pub job_run_tracker: JobRunTracker,
     /// The loops that run for the life of the process, in memory.
     pub service_tracker: crate::ServiceTracker,
@@ -3145,6 +3146,9 @@ impl AppRuntimeState {
                 acquisition_search_lock: Arc::new(tokio::sync::Mutex::new(())),
                 acquisition_search_start_lock: Arc::new(tokio::sync::Mutex::new(())),
                 score_refresh: Arc::new(crate::quality::evaluations::ScoreRefreshRuntime::default()),
+                nfo_generation: Arc::new(
+                    crate::library::nfo_generation::NfoGenerationRuntime::default(),
+                ),
                 custom_job_scheduler: crate::scripts::scheduler::CustomJobScheduler::default(),
                 custom_job_start_lock: Arc::new(tokio::sync::Mutex::new(())),
                 process_started_at: chrono::Utc::now(),

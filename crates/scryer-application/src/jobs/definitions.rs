@@ -455,6 +455,7 @@ pub enum JobKey {
     TitleRename,
     MediaFileDeletion,
     MediaFileRescore,
+    NfoGeneration,
     RecycleBinRestore,
     RecycleBinPurge,
     AcquisitionSearch,
@@ -498,7 +499,7 @@ pub enum JobKey {
 }
 
 /// Every job key [`JobKey::is_long_running`] is true for.
-pub const LONG_RUNNING_JOB_KEYS: [JobKey; 14] = [
+pub const LONG_RUNNING_JOB_KEYS: [JobKey; 15] = [
     JobKey::LibraryScanMovies,
     JobKey::LibraryScanSeries,
     JobKey::LibraryScanAnime,
@@ -513,6 +514,7 @@ pub const LONG_RUNNING_JOB_KEYS: [JobKey; 14] = [
     JobKey::RecycleBinPurge,
     JobKey::PosterOverlayReconcile,
     JobKey::ArtworkEncoding,
+    JobKey::NfoGeneration,
 ];
 
 /// Operation-type prefix of a user-defined job's runs.
@@ -556,6 +558,7 @@ impl JobKey {
             Self::LibraryDeletion => "library_deletion",
             Self::TitleRename => "title_rename",
             Self::MediaFileRescore => "media_file_rescore",
+            Self::NfoGeneration => "nfo_generation",
             Self::MediaFileDeletion => "media_file_deletion",
             Self::RecycleBinRestore => "recycle_bin_restore",
             Self::RecycleBinPurge => "recycle_bin_purge",
@@ -607,6 +610,7 @@ impl JobKey {
             "library_deletion" => Some(Self::LibraryDeletion),
             "title_rename" => Some(Self::TitleRename),
             "media_file_rescore" => Some(Self::MediaFileRescore),
+            "nfo_generation" => Some(Self::NfoGeneration),
             "media_file_deletion" => Some(Self::MediaFileDeletion),
             "recycle_bin_restore" => Some(Self::RecycleBinRestore),
             "recycle_bin_purge" => Some(Self::RecycleBinPurge),
@@ -659,6 +663,7 @@ impl JobKey {
             Self::LibraryDeletion => "Library Deletion",
             Self::TitleRename => "Title Rename",
             Self::MediaFileRescore => "Refresh File Scores",
+            Self::NfoGeneration => "Create NFOs",
             Self::MediaFileDeletion => "Media File Deletion",
             Self::RecycleBinRestore => "Recycle Bin Restore",
             Self::RecycleBinPurge => "Recycle Bin Purge",
@@ -732,6 +737,7 @@ impl JobKey {
             }
             Self::TitleRename => "Rename files for selected titles.",
             Self::MediaFileRescore => "Evaluate selected files under current scoring rules.",
+            Self::NfoGeneration => "Create NFO sidecars for selected titles.",
             Self::MediaFileDeletion => "Delete a media file from disk and the catalog.",
             Self::RecycleBinRestore => "Restore a recycled file to its library.",
             Self::RecycleBinPurge => "Permanently delete selected recycled files.",
@@ -805,6 +811,7 @@ impl JobKey {
             | Self::TitleRename
             | Self::MediaFileDeletion
             | Self::MediaFileRescore
+            | Self::NfoGeneration
             | Self::RecycleBinRestore
             | Self::RecycleBinPurge
             | Self::ApplicationUpgrade
@@ -868,6 +875,7 @@ impl JobKey {
             | Self::TitleRename
             | Self::MediaFileDeletion
             | Self::MediaFileRescore
+            | Self::NfoGeneration
             | Self::RecycleBinRestore
             | Self::RecycleBinPurge
             | Self::PendingReleaseProcessing
@@ -919,6 +927,7 @@ impl JobKey {
             | Self::TitleRename
             | Self::MediaFileDeletion
             | Self::MediaFileRescore
+            | Self::NfoGeneration
             | Self::RecycleBinRestore
             | Self::RecycleBinPurge
             | Self::AcquisitionSearch
@@ -987,6 +996,7 @@ impl JobKey {
                 | Self::TitleRename
                 | Self::MediaFileDeletion
                 | Self::MediaFileRescore
+                | Self::NfoGeneration
                 | Self::RecycleBinRestore
                 | Self::RecycleBinPurge
                 | Self::AcquisitionSearch

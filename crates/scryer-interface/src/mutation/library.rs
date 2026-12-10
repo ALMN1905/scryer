@@ -683,6 +683,34 @@ impl LibraryMutations {
             .map_err(to_gql_error)
     }
 
+    /// Create missing NFOs or explicitly replace existing NFOs for titles.
+    async fn start_nfo_generation(
+        &self,
+        ctx: &Context<'_>,
+        title_ids: Vec<ID>,
+        replace_existing: bool,
+    ) -> GqlResult<JobRunPayload> {
+        let app = app_from_ctx(ctx)?;
+        let actor = actor_from_ctx(ctx)?;
+        app.start_nfo_generation(
+            &actor,
+            title_ids.into_iter().map(String::from).collect(),
+            replace_existing,
+        )
+        .await
+        .map(from_job_run)
+        .map_err(to_gql_error)
+    }
+
+    /// Cancel a generation job started by this user.
+    async fn cancel_nfo_generation(&self, ctx: &Context<'_>, run_id: ID) -> GqlResult<bool> {
+        let app = app_from_ctx(ctx)?;
+        let actor = actor_from_ctx(ctx)?;
+        app.cancel_nfo_generation(&actor, run_id.as_str())
+            .await
+            .map_err(to_gql_error)
+    }
+
     /// Cancel queued or active scoring work, retaining evaluations already saved.
     async fn cancel_file_score_refresh(
         &self,

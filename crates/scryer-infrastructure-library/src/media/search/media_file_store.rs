@@ -1521,6 +1521,44 @@ fn episode_progress_rows_sql(
 
 #[async_trait]
 impl MediaFileRepository for MediaFileStore {
+    async fn nfo_generation_page(
+        &self,
+        title_ids: &[String],
+        after_title: &str,
+        after_file: &str,
+    ) -> AppResult<Vec<(String, String)>> {
+        if title_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let limit = max_binds(&self.datastore.read_exec());
+        let (ids, per_statement) = id_list_statements(
+            title_ids,
+            1,
+            2,
+            limit,
+            EPISODE_AVAILABILITY_ID_CHUNK.min(limit.saturating_sub(2)),
+        );
+        let dialect = dialect_for_datastore(&self.datastore);
+        let mut rows = Vec::new();
+        for chunk in ids.chunks(per_statement) {
+            let sql = format!(
+                "SELECT mf.title_id, mf.id FROM media_files mf WHERE mf.title_id IN ({}) AND (mf.title_id, mf.id) > ({{}}, {{}}) AND {} ORDER BY mf.title_id, mf.id LIMIT 100",
+                placeholders(chunk.len()),
+                live_media_file_predicate(dialect, "mf")
+            );
+            let mut args: Vec<_> = chunk.iter().cloned().map(SqlArg::Text).collect();
+            args.push(SqlArg::Text(after_title.to_owned()));
+            args.push(SqlArg::Text(after_file.to_owned()));
+            for row in SqlRuntime::fetch_all(self.datastore.read_exec(), &sql, &args).await? {
+                rows.push((row.text("title_id")?, row.text("id")?));
+            }
+        }
+        rows.sort_unstable();
+        rows.dedup();
+        rows.truncate(100);
+        Ok(rows)
+    }
+
     async fn score_refresh_page(
         &self,
         selection: &scryer_application::ScoreRefreshSelection,
@@ -1570,6 +1608,40 @@ impl MediaFileRepository for MediaFileStore {
         .into_iter()
         .map(|row| row.text("episode_id"))
         .collect()
+    }
+
+    async fn list_file_episode_ids(
+        &self,
+        files: &[TitleMediaFile],
+    ) -> AppResult<Vec<(String, Vec<String>)>> {
+        let ids: Vec<String> = files.iter().map(|file| file.id.clone()).collect();
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let (ids, per_statement) = self.title_id_statements(&ids);
+        let mut grouped: HashMap<String, Vec<String>> = HashMap::new();
+        for chunk in ids.chunks(per_statement) {
+            let sql = format!(
+                "SELECT file_id, episode_id FROM file_episode_map WHERE file_id IN ({}) ORDER BY file_id, episode_id",
+                placeholders(chunk.len())
+            );
+            let args = chunk.iter().cloned().map(SqlArg::Text).collect::<Vec<_>>();
+            for row in SqlRuntime::fetch_all(self.datastore.read_exec(), &sql, &args).await? {
+                grouped
+                    .entry(row.text("file_id")?)
+                    .or_default()
+                    .push(row.text("episode_id")?);
+            }
+        }
+        Ok(files
+            .iter()
+            .map(|file| {
+                (
+                    file.id.clone(),
+                    grouped.get(&file.id).cloned().unwrap_or_default(),
+                )
+            })
+            .collect())
     }
 
     async fn get_score_evaluation(
@@ -3823,6 +3895,26 @@ impl MediaFileRepository for MediaFileStore {
             &[SqlArg::Text(file_id.to_string())],
         )
         .await
+    }
+
+    async fn list_media_files_by_ids(&self, file_ids: &[String]) -> AppResult<Vec<TitleMediaFile>> {
+        if file_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let dialect = dialect_for_datastore(&self.datastore);
+        let (ids, per_statement) = self.title_id_statements(file_ids);
+        let mut files = Vec::with_capacity(ids.len());
+        for chunk in ids.chunks(per_statement) {
+            let sql = format!(
+                "SELECT {} FROM media_files mf WHERE mf.id IN ({})",
+                media_file_select_columns(dialect, "NULL", "mf.role"),
+                placeholders(chunk.len())
+            );
+            let args = chunk.iter().cloned().map(SqlArg::Text).collect::<Vec<_>>();
+            files
+                .extend(fetch_distinct_media_files(self.datastore.read_exec(), &sql, &args).await?);
+        }
+        Ok(files)
     }
 
     async fn list_media_file_title_ids(
@@ -6147,6 +6239,36 @@ mod tests {
             }
         }
         expected.sort();
+        let selected_titles = vec!["selected".to_owned()];
+        let nfo_page = files
+            .nfo_generation_page(&selected_titles, "", "")
+            .await
+            .unwrap();
+        assert_eq!(nfo_page.len(), 3);
+        assert!(nfo_page.windows(2).all(|pair| pair[0] < pair[1]));
+        let second_page = files
+            .nfo_generation_page(&selected_titles, &nfo_page[0].0, &nfo_page[0].1)
+            .await
+            .unwrap();
+        assert_eq!(second_page, nfo_page[1..]);
+        let page = files.list_media_files_by_ids(&expected).await.unwrap();
+        let mut page_ids = page.iter().map(|file| file.id.clone()).collect::<Vec<_>>();
+        page_ids.sort();
+        assert_eq!(page_ids, expected);
+        let grouped: HashMap<_, _> = files
+            .list_file_episode_ids(&page)
+            .await
+            .unwrap()
+            .into_iter()
+            .collect();
+        for file in &page {
+            let expected_episodes = if file.file_path.ends_with("shared.mkv") {
+                vec!["episode-a".to_owned(), "episode-b".to_owned()]
+            } else {
+                vec!["episode-b".to_owned()]
+            };
+            assert_eq!(grouped.get(&file.id), Some(&expected_episodes));
+        }
         let scope = ScoreRefreshSelection::Episodes(vec![
             "episode-a".into(),
             "episode-b".into(),

@@ -9252,6 +9252,19 @@ const ja: LocaleDictionary = {
   "scoring.systemRule": "システムルール",
   "scoring.rejected": "却下",
   "scoring.refreshOne": "スコアを更新",
+  "nfo.create": "NFOを作成",
+  "nfo.onlyMissing": "不足分のみ",
+  "nfo.missingAndExisting": "不足分と既存分",
+  "nfo.replaceWarning":
+    "不足分と既存分を選ぶと、既存のNFOファイルは置き換えられます。",
+  "nfo.failed": "NFOの作成を開始できませんでした。",
+  "jobs.builtin.NfoGeneration.name": "NFOを作成",
+  "jobs.builtin.NfoGeneration.description":
+    "選択した作品のNFOファイルを作成します。",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED":
+    "1〜1000件の作品を選択してください。",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFOの待機列がいっぱいです。",
+  "error.reason.JOB_NFO_ITEM_BUSY": "選択した作品またはファイルは使用中です。",
   "scoring.refreshSelected": "スコアを更新",
   "scoring.refreshFailed":
     "スコアを更新できませんでした。選択内容と権限を確認してください。",
