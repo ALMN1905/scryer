@@ -559,7 +559,6 @@ pub(crate) fn render_episodes_nfo(
 
 /// Resolve every episode linked to a file before writing its sidecar. A
 /// partial mapping must not silently produce a misleading multi-episode NFO.
-#[allow(dead_code)]
 pub(crate) fn resolve_nfo_episodes(
     episode_ids: &[String],
     episodes: &HashMap<String, Episode>,
@@ -1288,7 +1287,6 @@ pub(crate) enum NfoWriteMode {
     ReplaceExisting,
 }
 
-#[allow(dead_code)]
 pub(crate) async fn write_nfo(path: &Path, content: &str, mode: NfoWriteMode) -> NfoWriteOutcome {
     match mode {
         NfoWriteMode::MissingOnly => write_nfo_if_absent(path, content).await,

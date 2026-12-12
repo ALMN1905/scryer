@@ -32462,3 +32462,572 @@ async fn a_held_disc_import_lists_on_the_import_page_with_its_code() {
         Some(crate::error_reasons::import::DISC_NO_REMUX_POLICY)
     );
 }
+
+/// Runs NFO generation for the titles and returns the finished run's summary.
+/// A run reads its user's stored permissions again when it starts, so the fixture's admin needs them stored.
+async fn store_nfo_actor_permissions(app: &AppUseCase, user: &User) {
+    app.services
+        .catalog
+        .libraries
+        .set_app_permission_mask_for_user(&user.id, scryer_domain::AppPermissionMask::ALL)
+        .await
+        .expect("store the actor's permissions");
+}
+
+async fn finished_nfo_summary(
+    app: &AppUseCase,
+    user: &User,
+    ids: Vec<String>,
+) -> serde_json::Value {
+    finished_nfo_run(app, user, ids, false).await.1
+}
+
+/// Runs NFO generation and returns the finished run's status and summary.
+async fn finished_nfo_run(
+    app: &AppUseCase,
+    user: &User,
+    ids: Vec<String>,
+    replace_existing: bool,
+) -> (crate::JobRunStatus, serde_json::Value) {
+    store_nfo_actor_permissions(app, user).await;
+    let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
+    let started = app
+        .start_nfo_generation(user, ids, replace_existing)
+        .await
+        .expect("start NFO generation");
+    wait_for_nfo_run(app, &mut runs, &started.id).await
+}
+
+async fn wait_for_nfo_run(
+    app: &AppUseCase,
+    runs: &mut tokio::sync::broadcast::Receiver<crate::JobRun>,
+    run_id: &str,
+) -> (crate::JobRunStatus, serde_json::Value) {
+    let _ = app;
+    let finished = crate::test_wait::within_deadline("NFO run to finish", async {
+        loop {
+            let run = runs.recv().await.expect("job run events stay open");
+            if run.id == run_id && run.completed_at.is_some() {
+                return run;
+            }
+        }
+    })
+    .await;
+    (
+        finished.status,
+        serde_json::from_str(finished.summary_json.as_deref().expect("summary"))
+            .expect("summary JSON"),
+    )
+}
+
+#[tokio::test]
+async fn nfo_selection_has_no_upper_limit() {
+    let fixture = fail_closed_pack_fixture().await;
+    let many: Vec<String> = (0..2500).map(|n| format!("missing-title-{n}")).collect();
+    let refused = fixture
+        .app
+        .start_nfo_generation(&fixture.user, many, false)
+        .await
+        .expect_err("unknown titles are refused");
+    assert_ne!(
+        refused.reason(),
+        Some(crate::error_reasons::jobs::NFO_SELECTION_REQUIRED),
+        "a long selection is not refused for its size: {refused:?}"
+    );
+    let none = fixture
+        .app
+        .start_nfo_generation(&fixture.user, Vec::new(), false)
+        .await
+        .expect_err("an empty selection is refused");
+    assert_eq!(
+        none.reason(),
+        Some(crate::error_reasons::jobs::NFO_SELECTION_REQUIRED)
+    );
+}
+
+#[tokio::test]
+async fn nfo_run_skips_a_title_without_files_and_leaves_unselected_titles_alone() {
+    let fixture = fail_closed_pack_fixture().await;
+    let job_runs = Arc::new(RecordingJobRunRepo::default());
+    let app = fixture
+        .app
+        .with_test_overrides(|services| services.with_job_runs(job_runs));
+    let empty = app
+        .add_title(
+            &fixture.user,
+            NewTitle {
+                name: "Nothing Imported Yet".to_string(),
+                facet: MediaFacet::Series,
+                monitored: true,
+                tags: vec![],
+                external_ids: vec![],
+                min_availability: None,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("create series title");
+    let selected_folder = fixture.library_dir.path().join("Fail Closed Pack");
+    std::fs::create_dir_all(&selected_folder).expect("title folder");
+
+    let summary = finished_nfo_summary(&app, &fixture.user, vec![empty.id.clone()]).await;
+
+    assert_eq!(summary["failed"], 0, "{summary}");
+    assert_eq!(summary["titles"][0]["reasons"][0], "no_files", "{summary}");
+    assert!(
+        !selected_folder.join("tvshow.nfo").exists(),
+        "a title outside the selection is not written"
+    );
+}
+
+/// A movie whose one cataloged file really exists in its title folder inside the library root.
+struct NfoMovieFixture {
+    fixture: FailClosedPackFixture,
+    folder: std::path::PathBuf,
+    file: std::path::PathBuf,
+}
+
+async fn nfo_movie_fixture() -> NfoMovieFixture {
+    let media_files = Arc::new(MockMediaFileRepo::default());
+    let (fixture, _) = build_fail_closed_pack_fixture(FailClosedPackFixtureOptions {
+        facet: MediaFacet::Movie,
+        media_files: media_files.clone(),
+        ..Default::default()
+    })
+    .await;
+    let folder = fixture.library_dir.path().join("Fail Closed Pack");
+    std::fs::create_dir_all(&folder).expect("title folder");
+    let file = folder.join("Fail Closed Pack.mkv");
+    std::fs::write(&file, b"media").expect("media file");
+    media_files.store.lock().await.push(TitleMediaFile {
+        id: "nfo-file-1".into(),
+        title_id: fixture.title.id.clone(),
+        file_path: file.to_string_lossy().into_owned(),
+        created_at: chrono::Utc::now().to_rfc3339(),
+        ..Default::default()
+    });
+    NfoMovieFixture {
+        fixture,
+        folder,
+        file,
+    }
+}
+
+#[tokio::test]
+async fn nfo_run_writes_a_missing_sidecar_keeps_it_in_missing_mode_and_replaces_it_when_asked() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    let ids = vec![movie.fixture.title.id.clone()];
+    let sidecar = movie.file.with_extension("nfo");
+
+    let (_, first) = finished_nfo_run(app, user, ids.clone(), false).await;
+    assert_eq!(first["written"], 1, "{first}");
+    assert!(sidecar.exists(), "the sidecar is written beside the file");
+
+    std::fs::write(&sidecar, "edited by hand").expect("edit sidecar");
+    let (_, kept) = finished_nfo_run(app, user, ids.clone(), false).await;
+    assert_eq!(kept["skipped"], 1, "{kept}");
+    assert_eq!(std::fs::read_to_string(&sidecar).unwrap(), "edited by hand");
+
+    let (_, replaced) = finished_nfo_run(app, user, ids, true).await;
+    assert_eq!(replaced["written"], 1, "{replaced}");
+    assert_ne!(std::fs::read_to_string(&sidecar).unwrap(), "edited by hand");
+}
+
+#[tokio::test]
+async fn nfo_run_makes_no_folder_and_no_sidecar_for_media_that_is_gone() {
+    let movie = nfo_movie_fixture().await;
+    std::fs::remove_dir_all(&movie.folder).expect("remove the title folder");
+
+    let (status, summary) = finished_nfo_run(
+        &movie.fixture.app,
+        &movie.fixture.user,
+        vec![movie.fixture.title.id.clone()],
+        true,
+    )
+    .await;
+
+    assert_eq!(summary["failed"], 1, "{summary}");
+    assert_eq!(
+        summary["titles"][0]["reasons"][0], "missing_on_disk",
+        "{summary}"
+    );
+    assert!(matches!(status, crate::JobRunStatus::Warning));
+    assert!(!movie.folder.exists(), "the folder was not created again");
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn nfo_run_does_not_write_through_a_link_that_leaves_the_library() {
+    let movie = nfo_movie_fixture().await;
+    let outside = tempfile::tempdir().expect("outside tempdir");
+    std::fs::write(outside.path().join("Fail Closed Pack.mkv"), b"media").expect("outside media");
+    std::fs::remove_dir_all(&movie.folder).expect("remove the title folder");
+    std::os::unix::fs::symlink(outside.path(), &movie.folder).expect("link the title folder");
+
+    let (_, summary) = finished_nfo_run(
+        &movie.fixture.app,
+        &movie.fixture.user,
+        vec![movie.fixture.title.id.clone()],
+        true,
+    )
+    .await;
+
+    assert_eq!(summary["failed"], 1, "{summary}");
+    assert_eq!(
+        summary["titles"][0]["reasons"][0], "outside_library",
+        "{summary}"
+    );
+    assert!(
+        !outside.path().join("Fail Closed Pack.nfo").exists(),
+        "nothing was written outside the library"
+    );
+}
+
+#[tokio::test]
+async fn nfo_run_reports_a_busy_title_and_goes_on() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    let ids = vec![movie.fixture.title.id.clone()];
+    let held = app
+        .runtime
+        .jobs
+        .interactive_operation_guards
+        .try_acquire(&format!("title-delete:{}", ids[0]))
+        .await
+        .expect("hold the title as a delete would");
+
+    let (status, busy) = finished_nfo_run(app, user, ids.clone(), false).await;
+    assert_eq!(busy["failed"], 1, "{busy}");
+    assert_eq!(busy["titles"][0]["reasons"][0], "busy", "{busy}");
+    assert!(
+        matches!(status, crate::JobRunStatus::Warning),
+        "a busy title is not a failed run"
+    );
+    assert!(!movie.file.with_extension("nfo").exists());
+
+    drop(held);
+    let (_, free) = finished_nfo_run(app, user, ids, false).await;
+    assert_eq!(free["written"], 1, "{free}");
+}
+
+#[tokio::test]
+async fn nfo_run_queued_behind_another_skips_a_title_deleted_meanwhile() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    let gone = app
+        .add_title(
+            user,
+            NewTitle {
+                name: "Deleted While Queued".to_string(),
+                facet: MediaFacet::Movie,
+                monitored: true,
+                tags: vec![],
+                external_ids: vec![],
+                min_availability: None,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("create second movie");
+    let ids = vec![movie.fixture.title.id.clone(), gone.id.clone()];
+    store_nfo_actor_permissions(app, user).await;
+    let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
+    let worker = app.runtime.jobs.nfo_generation.worker.lock().await;
+    let started = app
+        .start_nfo_generation(user, ids, false)
+        .await
+        .expect("queue the run");
+    app.services
+        .catalog
+        .titles
+        .delete(&gone.id)
+        .await
+        .expect("delete the second title");
+    drop(worker);
+
+    let (_, summary) = wait_for_nfo_run(app, &mut runs, &started.id).await;
+
+    assert_eq!(
+        summary["written"], 1,
+        "the other title is still written: {summary}"
+    );
+    assert_eq!(summary["failed"], 1, "{summary}");
+    let reasons: Vec<_> = summary["titles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|title| title["reasons"].as_array().unwrap().clone())
+        .collect();
+    assert!(
+        reasons.iter().any(|reason| reason == "unavailable"),
+        "{summary}"
+    );
+    assert!(movie.file.with_extension("nfo").exists());
+}
+
+#[tokio::test]
+async fn nfo_cancel_belongs_to_the_starter_and_to_users_who_manage_the_titles() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    let ids = vec![movie.fixture.title.id.clone()];
+    store_nfo_actor_permissions(app, user).await;
+    let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
+    let worker = app.runtime.jobs.nfo_generation.worker.lock().await;
+    let started = app
+        .start_nfo_generation(user, ids, false)
+        .await
+        .expect("queue the run");
+
+    let stranger = User {
+        id: "stranger".into(),
+        username: "stranger".into(),
+        authorization: scryer_domain::UserAuthorization::default(),
+        ..user.clone()
+    };
+    let refused = app
+        .cancel_nfo_generation(&stranger, &started.id)
+        .await
+        .expect_err("a user who cannot manage the titles cannot cancel");
+    assert_eq!(
+        refused.reason(),
+        Some(crate::error_reasons::jobs::ACTION_PERMISSION_DENIED)
+    );
+    assert!(
+        !app.cancel_nfo_generation(user, "no-such-run")
+            .await
+            .unwrap()
+    );
+
+    let colleague = User {
+        id: "colleague".into(),
+        username: "colleague".into(),
+        ..user.clone()
+    };
+    assert!(
+        app.cancel_nfo_generation(&colleague, &started.id)
+            .await
+            .expect("a user who manages the titles may cancel"),
+    );
+    drop(worker);
+
+    let (_, summary) = wait_for_nfo_run(app, &mut runs, &started.id).await;
+    assert_eq!(summary["canceled"], true, "{summary}");
+    assert_eq!(summary["written"], 0, "{summary}");
+    assert_eq!(
+        summary["titles"],
+        serde_json::json!([]),
+        "a run canceled while queued reached no title: {summary}"
+    );
+    assert_eq!(summary["titlesTotal"], 1, "{summary}");
+    assert_eq!(summary["reasonTitles"]["not_reached"], 1, "{summary}");
+    assert!(
+        !movie.file.with_extension("nfo").exists(),
+        "a canceled run writes nothing"
+    );
+    assert!(
+        !app.cancel_nfo_generation(user, &started.id).await.unwrap(),
+        "a finished run cannot be canceled"
+    );
+}
+
+/// A colleague who manages the titles can still cancel after one of them was deleted since the run was submitted.
+#[tokio::test]
+async fn nfo_cancel_ignores_titles_deleted_after_submission() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    let gone = app
+        .add_title(
+            user,
+            NewTitle {
+                name: "Deleted Later".to_string(),
+                facet: MediaFacet::Series,
+                monitored: true,
+                tags: vec![],
+                external_ids: vec![],
+                min_availability: None,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("create a title");
+    store_nfo_actor_permissions(app, user).await;
+    let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
+    let worker = app.runtime.jobs.nfo_generation.worker.lock().await;
+    let started = app
+        .start_nfo_generation(
+            user,
+            vec![movie.fixture.title.id.clone(), gone.id.clone()],
+            false,
+        )
+        .await
+        .expect("queue the run");
+    app.services
+        .catalog
+        .titles
+        .delete(&gone.id)
+        .await
+        .expect("delete the title");
+    let colleague = User {
+        id: "colleague".into(),
+        username: "colleague".into(),
+        ..user.clone()
+    };
+    assert!(
+        app.cancel_nfo_generation(&colleague, &started.id)
+            .await
+            .expect("a deleted title does not block the cancel"),
+    );
+    drop(worker);
+    wait_for_nfo_run(app, &mut runs, &started.id).await;
+}
+
+/// More problem titles than the list holds: the list is cut, and the counts still cover every title.
+#[tokio::test]
+async fn nfo_run_caps_the_listed_titles_and_counts_the_rest() {
+    let fixture = fail_closed_pack_fixture().await;
+    let mut ids = Vec::new();
+    for n in 0..102 {
+        let title = fixture
+            .app
+            .add_title(
+                &fixture.user,
+                NewTitle {
+                    name: format!("Empty {n:03}"),
+                    facet: MediaFacet::Series,
+                    monitored: true,
+                    tags: vec![],
+                    external_ids: vec![],
+                    min_availability: None,
+                    ..Default::default()
+                },
+            )
+            .await
+            .expect("create series title");
+        ids.push(title.id);
+    }
+    let summary = finished_nfo_summary(&fixture.app, &fixture.user, ids).await;
+    assert_eq!(summary["titlesTotal"], 102, "{summary}");
+    assert_eq!(
+        summary["titles"].as_array().unwrap().len(),
+        100,
+        "{summary}"
+    );
+    assert_eq!(summary["titlesOmitted"], 2, "{summary}");
+    assert_eq!(summary["reasonTitles"]["no_files"], 102, "{summary}");
+}
+
+/// A user who manages titles in some other library cannot cancel a run over titles outside it.
+#[tokio::test]
+async fn nfo_cancel_needs_every_remaining_title_in_a_managed_library() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    store_nfo_actor_permissions(app, user).await;
+    let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
+    let worker = app.runtime.jobs.nfo_generation.worker.lock().await;
+    let started = app
+        .start_nfo_generation(user, vec![movie.fixture.title.id.clone()], false)
+        .await
+        .expect("queue the run");
+    let elsewhere = library_permission_user(
+        "elsewhere-manager",
+        &scryer_domain::default_library_id_for_facet(&MediaFacet::Series),
+        &[
+            scryer_domain::LibraryPermission::View,
+            scryer_domain::LibraryPermission::ManageTitles,
+        ],
+    );
+    let refused = app
+        .cancel_nfo_generation(&elsewhere, &started.id)
+        .await
+        .expect_err("managing another library is not enough");
+    assert_eq!(
+        refused.reason(),
+        Some(crate::error_reasons::jobs::ACTION_PERMISSION_DENIED)
+    );
+    // Once every title of the run is gone, a user who manages some library may cancel.
+    app.services
+        .catalog
+        .titles
+        .delete(&movie.fixture.title.id)
+        .await
+        .expect("delete the title");
+    assert!(
+        app.cancel_nfo_generation(&elsewhere, &started.id)
+            .await
+            .expect("nothing left to protect"),
+    );
+    drop(worker);
+    wait_for_nfo_run(app, &mut runs, &started.id).await;
+}
+
+/// A title written without trouble has no row; the totals still count it.
+#[tokio::test]
+async fn nfo_run_lists_only_titles_with_a_failure_or_a_reason() {
+    let movie = nfo_movie_fixture().await;
+    let summary = finished_nfo_summary(
+        &movie.fixture.app,
+        &movie.fixture.user,
+        vec![movie.fixture.title.id.clone()],
+    )
+    .await;
+    assert_eq!(summary["written"], 1, "{summary}");
+    assert_eq!(summary["titlesTotal"], 1, "{summary}");
+    assert_eq!(summary["titlesOmitted"], 0, "{summary}");
+    assert_eq!(summary["titles"], serde_json::json!([]), "{summary}");
+    assert_eq!(summary["reasonTitles"], serde_json::json!({}), "{summary}");
+}
+
+#[tokio::test]
+async fn nfo_run_names_a_title_without_a_folder_path() {
+    let movie = nfo_movie_fixture().await;
+    movie
+        .fixture
+        .app
+        .services
+        .catalog
+        .titles
+        .set_folder_path(&movie.fixture.title.id, "")
+        .await
+        .expect("clear the folder path");
+
+    let (_, summary) = finished_nfo_run(
+        &movie.fixture.app,
+        &movie.fixture.user,
+        vec![movie.fixture.title.id.clone()],
+        false,
+    )
+    .await;
+
+    assert_eq!(summary["failed"], 1, "{summary}");
+    assert_eq!(summary["titles"][0]["reasons"][0], "no_folder", "{summary}");
+    assert!(!movie.file.with_extension("nfo").exists());
+}
+
+#[tokio::test]
+async fn nfo_run_reads_the_users_permissions_again_when_it_starts() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    app.services
+        .catalog
+        .libraries
+        .set_app_permission_mask_for_user(&user.id, scryer_domain::AppPermissionMask::NONE)
+        .await
+        .expect("the user lost their permissions");
+    let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
+    let worker = app.runtime.jobs.nfo_generation.worker.lock().await;
+    let started = app
+        .start_nfo_generation(user, vec![movie.fixture.title.id.clone()], false)
+        .await
+        .expect("the request still carries the old permissions");
+    drop(worker);
+
+    let (_, summary) = wait_for_nfo_run(app, &mut runs, &started.id).await;
+
+    assert_eq!(summary["written"], 0, "{summary}");
+    assert_eq!(
+        summary["titles"][0]["reasons"][0], "unavailable",
+        "{summary}"
+    );
+    assert!(!movie.file.with_extension("nfo").exists());
+}

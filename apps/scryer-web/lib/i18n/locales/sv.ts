@@ -16525,6 +16525,38 @@ const sv: LocaleDictionary = {
     "Bildvärden levererar inte längre den bilden. Välj en annan.",
   "titleArtwork.refusal.fetchFailed":
     "Det gick inte att hämta bilden just nu. Inget ändrades; försök igen om en stund.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Inga NFO-körningar ännu.",
+  "nfo.counts":
+    "{{written}} skrivna, {{skipped}} behållna, {{failed}} misslyckades",
+  "nfo.running": "Körs",
+  "nfo.canceled": "avbruten",
+  "nfo.reason.noFiles": "Inga filer att beskriva",
+  "nfo.reason.outsideLibrary": "Mappen ligger utanför biblioteket",
+  "nfo.reason.writeFailed": "NFO-filen kunde inte skrivas",
+  "nfo.reason.renderFailed":
+    "NFO-filen kunde inte byggas från de lagrade uppgifterna",
+  "nfo.moreTitles": "Titlar med problem som inte listas: {{count}}",
+  "nfo.titlesTotal": "Titlar i denna körning: {{count}}",
+  "nfo.runFailed":
+    "Körningen stoppades innan den var klar; redan skrivna NFO-filer behölls.",
+  "nfo.reason.busy": "Används av en annan åtgärd, försök igen senare",
+  "nfo.reason.missingOnDisk": "Mappen eller filen finns inte på disken",
+  "nfo.reason.unavailable": "Titeln är inte längre tillgänglig för dig",
+  "nfo.reason.noFolder": "Titeln har ingen mappsökväg",
+  "nfo.reason.fileGone": "Filen togs bort innan den hann behandlas",
+  "nfo.reason.notReached": "Körningen avbröts innan denna titel nåddes",
+  "nfo.cancelFailed": "Det gick inte att avbryta NFO-körningen.",
+  "nfo.create": "Skapa NFO-filer",
+  "nfo.onlyMissing": "Endast saknade",
+  "nfo.missingAndExisting": "Saknade och befintliga",
+  "nfo.replaceWarning":
+    "Befintliga NFO-filer ersätts när du väljer Saknade och befintliga.",
+  "nfo.failed": "Det gick inte att starta NFO-genereringen.",
+  "jobs.builtin.NfoGeneration.name": "Skapa NFO-filer",
+  "jobs.builtin.NfoGeneration.description": "Skapa NFO-filer för valda titlar.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Välj minst en titel.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFO-kön är full.",
 };
 
 export default sv;

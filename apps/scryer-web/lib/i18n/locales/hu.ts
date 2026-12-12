@@ -16507,6 +16507,39 @@ const hu: LocaleDictionary = {
     "A képkiszolgáló már nem szolgálja ki ezt a képet. Válasszon másikat.",
   "titleArtwork.refusal.fetchFailed":
     "A képet most nem sikerült letölteni. Semmi sem változott; próbálja újra kicsit később.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Még nincs NFO-futtatás.",
+  "nfo.counts":
+    "{{written}} megírva, {{skipped}} megtartva, {{failed}} sikertelen",
+  "nfo.running": "Fut",
+  "nfo.canceled": "megszakítva",
+  "nfo.reason.noFiles": "Nincs leírandó fájl",
+  "nfo.reason.outsideLibrary": "A mappa a könyvtáron kívül van",
+  "nfo.reason.writeFailed": "Az NFO nem írható ki",
+  "nfo.reason.renderFailed": "Az NFO nem állítható össze a tárolt adatokból",
+  "nfo.moreTitles": "Fel nem sorolt hibás címek: {{count}}",
+  "nfo.titlesTotal": "Címek ebben a futtatásban: {{count}}",
+  "nfo.runFailed":
+    "A futtatás a befejezés előtt leállt; a már megírt NFO-k megmaradtak.",
+  "nfo.reason.busy": "Egy másik művelet használja, próbálja újra később",
+  "nfo.reason.missingOnDisk": "A mappa vagy fájl nincs a lemezen",
+  "nfo.reason.unavailable": "A cím már nem érhető el az Ön számára",
+  "nfo.reason.noFolder": "A címnek nincs mappaútvonala",
+  "nfo.reason.fileGone": "A fájlt törölték, mielőtt sorra került volna",
+  "nfo.reason.notReached":
+    "A futtatást megszakították, mielőtt erre a címre sor került volna",
+  "nfo.cancelFailed": "Az NFO-futtatás nem szakítható meg.",
+  "nfo.create": "NFO-k létrehozása",
+  "nfo.onlyMissing": "Csak a hiányzók",
+  "nfo.missingAndExisting": "Hiányzók és meglévők",
+  "nfo.replaceWarning":
+    "A meglévő NFO-fájlok felülíródnak, ha a Hiányzók és meglévők lehetőséget választja.",
+  "nfo.failed": "Az NFO-létrehozás nem indítható el.",
+  "jobs.builtin.NfoGeneration.name": "NFO-k létrehozása",
+  "jobs.builtin.NfoGeneration.description":
+    "NFO-k létrehozása a kiválasztott címekhez.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Válasszon legalább egy címet.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Az NFO-sor megtelt.",
 };
 
 export default hu;

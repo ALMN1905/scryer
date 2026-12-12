@@ -16502,6 +16502,39 @@ const nb: LocaleDictionary = {
     "Bildeverten leverer ikke lenger dette bildet. Velg et annet.",
   "titleArtwork.refusal.fetchFailed":
     "Bildet kunne ikke hentes akkurat nå. Ingenting ble endret; prøv igjen om litt.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Ingen NFO-kjøringer ennå.",
+  "nfo.counts":
+    "{{written}} skrevet, {{skipped}} beholdt, {{failed}} mislyktes",
+  "nfo.running": "Kjører",
+  "nfo.canceled": "avbrutt",
+  "nfo.reason.noFiles": "Ingen filer å beskrive",
+  "nfo.reason.outsideLibrary": "Mappen er utenfor biblioteket",
+  "nfo.reason.writeFailed": "NFO-filen kunne ikke skrives",
+  "nfo.reason.renderFailed":
+    "NFO-filen kunne ikke bygges fra de lagrede opplysningene",
+  "nfo.moreTitles": "Titler med problemer som ikke er oppført: {{count}}",
+  "nfo.titlesTotal": "Titler i denne kjøringen: {{count}}",
+  "nfo.runFailed":
+    "Kjøringen stoppet før den var ferdig; NFO-filene som allerede var skrevet, ble beholdt.",
+  "nfo.reason.busy": "I bruk av en annen operasjon, prøv igjen senere",
+  "nfo.reason.missingOnDisk": "Mappen eller filen finnes ikke på disken",
+  "nfo.reason.unavailable": "Tittelen er ikke lenger tilgjengelig for deg",
+  "nfo.reason.noFolder": "Tittelen har ingen mappebane",
+  "nfo.reason.fileGone": "Filen ble slettet før den ble nådd",
+  "nfo.reason.notReached": "Kjøringen ble avbrutt før denne tittelen ble nådd",
+  "nfo.cancelFailed": "Kunne ikke avbryte NFO-kjøringen.",
+  "nfo.create": "Opprett NFO-filer",
+  "nfo.onlyMissing": "Bare manglende",
+  "nfo.missingAndExisting": "Manglende og eksisterende",
+  "nfo.replaceWarning":
+    "Eksisterende NFO-filer erstattes når du velger Manglende og eksisterende.",
+  "nfo.failed": "Kunne ikke starte NFO-genereringen.",
+  "jobs.builtin.NfoGeneration.name": "Opprett NFO-filer",
+  "jobs.builtin.NfoGeneration.description":
+    "Opprett NFO-filer for valgte titler.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Velg minst én tittel.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFO-køen er full.",
 };
 
 export default nb;

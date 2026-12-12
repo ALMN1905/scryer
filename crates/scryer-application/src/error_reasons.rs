@@ -5550,8 +5550,6 @@ pub mod jobs {
     pub const NFO_SELECTION_REQUIRED: &str = "JOB_NFO_SELECTION_REQUIRED";
     /// The NFO generation queue is at capacity.
     pub const NFO_QUEUE_FULL: &str = "JOB_NFO_QUEUE_FULL";
-    /// A selected title or file is busy with another operation.
-    pub const NFO_ITEM_BUSY: &str = "JOB_NFO_ITEM_BUSY";
     /// Recycle restore jobs must be started from the recycle restore mutation.
     pub const RECYCLE_RESTORE_JOBS_INVALID: &str = "JOB_RECYCLE_RESTORE_JOBS_INVALID";
     /// Recycle purge jobs must be started from the recycle bin mutation.
@@ -5660,7 +5658,6 @@ pub mod jobs {
         SELECT_FILES_SEASONS_TITLES_REFRESH_SCORES,
         NFO_SELECTION_REQUIRED,
         NFO_QUEUE_FULL,
-        NFO_ITEM_BUSY,
         RECYCLE_RESTORE_JOBS_INVALID,
         RECYCLE_PURGE_JOBS_INVALID,
         ACQUISITION_SEARCH_JOBS_INVALID,

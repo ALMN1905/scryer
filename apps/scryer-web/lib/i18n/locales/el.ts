@@ -16845,6 +16845,41 @@ const el: LocaleDictionary = {
     "Ο διακομιστής εικόνων δεν διαθέτει πλέον αυτό το εικαστικό. Επιλέξτε άλλο.",
   "titleArtwork.refusal.fetchFailed":
     "Δεν ήταν δυνατή η λήψη του εικαστικού αυτή τη στιγμή. Δεν άλλαξε τίποτα· δοκιμάστε ξανά σε λίγο.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Δεν υπάρχουν ακόμη εκτελέσεις NFO.",
+  "nfo.counts":
+    "{{written}} γράφτηκαν, {{skipped}} διατηρήθηκαν, {{failed}} απέτυχαν",
+  "nfo.running": "Εκτελείται",
+  "nfo.canceled": "ακυρώθηκε",
+  "nfo.reason.noFiles": "Δεν υπάρχουν αρχεία για περιγραφή",
+  "nfo.reason.outsideLibrary": "Ο φάκελος βρίσκεται εκτός της βιβλιοθήκης",
+  "nfo.reason.writeFailed": "Δεν ήταν δυνατή η εγγραφή του NFO",
+  "nfo.reason.renderFailed":
+    "Δεν ήταν δυνατή η δημιουργία του NFO από τα αποθηκευμένα στοιχεία",
+  "nfo.moreTitles": "Τίτλοι με πρόβλημα που δεν εμφανίζονται: {{count}}",
+  "nfo.titlesTotal": "Τίτλοι σε αυτή την εκτέλεση: {{count}}",
+  "nfo.runFailed":
+    "Η εκτέλεση σταμάτησε πριν ολοκληρωθεί· τα NFO που είχαν ήδη γραφτεί διατηρήθηκαν.",
+  "nfo.reason.busy":
+    "Χρησιμοποιείται από άλλη λειτουργία, δοκιμάστε ξανά αργότερα",
+  "nfo.reason.missingOnDisk": "Ο φάκελος ή το αρχείο δεν υπάρχει στον δίσκο",
+  "nfo.reason.unavailable": "Ο τίτλος δεν είναι πλέον διαθέσιμος σε εσάς",
+  "nfo.reason.noFolder": "Ο τίτλος δεν έχει διαδρομή φακέλου",
+  "nfo.reason.fileGone": "Το αρχείο διαγράφηκε πριν το φτάσει η εκτέλεση",
+  "nfo.reason.notReached":
+    "Η εκτέλεση ακυρώθηκε πριν φτάσει σε αυτόν τον τίτλο",
+  "nfo.cancelFailed": "Δεν ήταν δυνατή η ακύρωση της εκτέλεσης NFO.",
+  "nfo.create": "Δημιουργία NFO",
+  "nfo.onlyMissing": "Μόνο όσα λείπουν",
+  "nfo.missingAndExisting": "Όσα λείπουν και τα υπάρχοντα",
+  "nfo.replaceWarning":
+    "Τα υπάρχοντα αρχεία NFO θα αντικατασταθούν όταν επιλέξετε «Όσα λείπουν και τα υπάρχοντα».",
+  "nfo.failed": "Δεν ήταν δυνατή η έναρξη της δημιουργίας NFO.",
+  "jobs.builtin.NfoGeneration.name": "Δημιουργία NFO",
+  "jobs.builtin.NfoGeneration.description":
+    "Δημιουργία NFO για επιλεγμένους τίτλους.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Επιλέξτε τουλάχιστον έναν τίτλο.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Η ουρά NFO είναι γεμάτη.",
 };
 
 export default el;

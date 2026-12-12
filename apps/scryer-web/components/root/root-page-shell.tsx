@@ -162,6 +162,11 @@ const ActivityContainer = lazy(() =>
   })),
 );
 
+const NfoRunsContainer = lazy(() =>
+  import("@/components/containers/nfo-runs-container").then((m) => ({
+    default: m.NfoRunsContainer,
+  })),
+);
 const TitleHistoryContainer = lazy(() =>
   import("@/components/containers/title-history-container").then((m) => ({
     default: m.TitleHistoryContainer,
@@ -526,6 +531,9 @@ function MainContent({
           showRetryActions={canResolveImports}
         />
       );
+    }
+    if (activitySection === "nfo") {
+      return <NfoRunsContainer key="activity-nfo" />;
     }
     return (
       <ActivityContainer

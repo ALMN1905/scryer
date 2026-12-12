@@ -16471,6 +16471,39 @@ const da: LocaleDictionary = {
     "Billedværten leverer ikke længere det billede. Vælg et andet.",
   "titleArtwork.refusal.fetchFailed":
     "Billedet kunne ikke hentes lige nu. Intet blev ændret; prøv igen om lidt.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Ingen NFO-kørsler endnu.",
+  "nfo.counts":
+    "{{written}} skrevet, {{skipped}} beholdt, {{failed}} mislykkedes",
+  "nfo.running": "Kører",
+  "nfo.canceled": "annulleret",
+  "nfo.reason.noFiles": "Ingen filer at beskrive",
+  "nfo.reason.outsideLibrary": "Mappen er uden for biblioteket",
+  "nfo.reason.writeFailed": "NFO-filen kunne ikke skrives",
+  "nfo.reason.renderFailed":
+    "NFO-filen kunne ikke opbygges ud fra de gemte oplysninger",
+  "nfo.moreTitles": "Titler med et problem, som ikke vises: {{count}}",
+  "nfo.titlesTotal": "Titler i denne kørsel: {{count}}",
+  "nfo.runFailed":
+    "Kørslen stoppede, før den var færdig; de allerede skrevne NFO-filer blev beholdt.",
+  "nfo.reason.busy": "I brug af en anden handling, prøv igen senere",
+  "nfo.reason.missingOnDisk": "Mappen eller filen findes ikke på disken",
+  "nfo.reason.unavailable": "Titlen er ikke længere tilgængelig for dig",
+  "nfo.reason.noFolder": "Titlen har ingen mappesti",
+  "nfo.reason.fileGone": "Filen blev slettet, før den blev nået",
+  "nfo.reason.notReached": "Kørslen blev annulleret, før denne titel blev nået",
+  "nfo.cancelFailed": "NFO-kørslen kunne ikke annulleres.",
+  "nfo.create": "Opret NFO-filer",
+  "nfo.onlyMissing": "Kun manglende",
+  "nfo.missingAndExisting": "Manglende og eksisterende",
+  "nfo.replaceWarning":
+    "Eksisterende NFO-filer erstattes, når du vælger Manglende og eksisterende.",
+  "nfo.failed": "NFO-oprettelsen kunne ikke startes.",
+  "jobs.builtin.NfoGeneration.name": "Opret NFO-filer",
+  "jobs.builtin.NfoGeneration.description":
+    "Opret NFO-filer for de valgte titler.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Vælg mindst én titel.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFO-køen er fuld.",
 };
 
 export default da;

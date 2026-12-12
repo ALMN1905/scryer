@@ -1521,41 +1521,76 @@ fn episode_progress_rows_sql(
 
 #[async_trait]
 impl MediaFileRepository for MediaFileStore {
+    /// One page of at most 100 `(title id, file id)` pairs after the cursor: titles in byte order, files in the
+    /// database's id order inside a title (the order its `id > ?` cursor follows). `title_ids` must be sorted and without duplicates: the caller sorts once per run, so a page does
+    /// not walk the whole selection to check.
+    ///
+    /// Each title is an index range scan (`title_id = ? AND id > ?` on `idx_media_files_title_id_nfo_page`) and a
+    /// statement reads the next few titles with `UNION ALL`, so a page costs its 100 rows however many titles were
+    /// selected, in a handful of statements. An earlier form filtered on `title_id IN (<up to 898 ids>)` with a
+    /// `(title_id, id) > (?, ?)` cursor. SQLite cannot stream that in index order, so each page read and sorted every
+    /// file still left in its chunk, and the cost of a run grew with the square of the selection. Measured on a
+    /// synthetic copy of the lab schema (`scripts-diag/oneoff/scryer_nfo_f9_bench.py`, 5 files per title unless noted),
+    /// paging alone took: 5,000 titles 0.9 s; 20,000 titles 16.5 s; 50,000 titles 120 s; 2,000 titles of 500 files
+    /// (1M files) 556 s, about 50 ms a page and rising with the run. One title at a time, on the same data: 20,000
+    /// titles 0.8 s; 50,000 titles 4.9 s; 2,000 titles of 500 files 1.9 s. A page costs its 100 rows (0.2 to 2 ms).
     async fn nfo_generation_page(
         &self,
         title_ids: &[String],
         after_title: &str,
         after_file: &str,
     ) -> AppResult<Vec<(String, String)>> {
-        if title_ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        let limit = max_binds(&self.datastore.read_exec());
-        let (ids, per_statement) = id_list_statements(
-            title_ids,
-            1,
-            2,
-            limit,
-            EPISODE_AVAILABILITY_ID_CHUNK.min(limit.saturating_sub(2)),
-        );
+        const PAGE: usize = 100;
+        // Titles read by one statement. Each contributes at most the rows still missing from the page.
+        const TITLES_PER_STATEMENT: usize = 50;
         let dialect = dialect_for_datastore(&self.datastore);
-        let mut rows = Vec::new();
-        for chunk in ids.chunks(per_statement) {
-            let sql = format!(
-                "SELECT mf.title_id, mf.id FROM media_files mf WHERE mf.title_id IN ({}) AND (mf.title_id, mf.id) > ({{}}, {{}}) AND {} ORDER BY mf.title_id, mf.id LIMIT 100",
-                placeholders(chunk.len()),
-                live_media_file_predicate(dialect, "mf")
-            );
-            let mut args: Vec<_> = chunk.iter().cloned().map(SqlArg::Text).collect();
-            args.push(SqlArg::Text(after_title.to_owned()));
-            args.push(SqlArg::Text(after_file.to_owned()));
-            for row in SqlRuntime::fetch_all(self.datastore.read_exec(), &sql, &args).await? {
+        debug_assert!(
+            title_ids.windows(2).all(|pair| pair[0] < pair[1]),
+            "nfo_generation_page needs sorted title ids without duplicates"
+        );
+        let start = title_ids.partition_point(|title| title.as_str() < after_title);
+        let mut rows: Vec<(String, String)> = Vec::new();
+        // The first statement reads one title (usually enough to fill the page), then 2, 4, ... up to the cap, so a
+        // page of a library of series reads about its 100 rows, and a stretch of titles without files still moves
+        // quickly.
+        let mut remaining = &title_ids[start..];
+        let mut take = 1usize;
+        while !remaining.is_empty() && rows.len() < PAGE {
+            let (titles, rest) = remaining.split_at(take.min(remaining.len()));
+            remaining = rest;
+            take = (take * 2).min(TITLES_PER_STATEMENT);
+            let wanted = PAGE - rows.len();
+            let live = live_media_file_predicate(dialect, "mf");
+            // `pos` is the title's place in the sorted selection, so the statement returns titles in the run's
+            // order and the files of a title in the database's own id order: the same order the `id > ?` cursor
+            // uses, whatever the collation.
+            let selects = titles
+                .iter()
+                .enumerate()
+                .map(|(pos, _)| {
+                    format!(
+                        "SELECT {pos} AS pos, page.title_id, page.id FROM (SELECT mf.title_id AS title_id, mf.id AS id FROM media_files mf WHERE mf.title_id = {{}} AND mf.id > {{}} AND {live} ORDER BY mf.id LIMIT {wanted}) page"
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(" UNION ALL ");
+            let selects =
+                format!("SELECT u.title_id, u.id FROM ({selects}) u ORDER BY u.pos, u.id");
+            let mut args = Vec::with_capacity(titles.len() * 2);
+            for title in titles {
+                let after = if title.as_str() == after_title {
+                    after_file
+                } else {
+                    ""
+                };
+                args.push(SqlArg::Text(title.clone()));
+                args.push(SqlArg::Text(after.to_owned()));
+            }
+            for row in SqlRuntime::fetch_all(self.datastore.read_exec(), &selects, &args).await? {
                 rows.push((row.text("title_id")?, row.text("id")?));
             }
+            rows.truncate(PAGE);
         }
-        rows.sort_unstable();
-        rows.dedup();
-        rows.truncate(100);
         Ok(rows)
     }
 
@@ -6174,6 +6209,82 @@ mod tests {
         );
     }
 
+    /// The NFO paging query on PostgreSQL: ordering, cursor and the paging across titles (runs only when
+    /// `SCRYER_TEST_POSTGRES_URL` names an isolated database).
+    #[tokio::test]
+    async fn nfo_generation_page_pages_titles_and_files_on_postgres() {
+        let Ok(url) = std::env::var("SCRYER_TEST_POSTGRES_URL") else {
+            eprintln!("skipped: SCRYER_TEST_POSTGRES_URL must name an isolated test database");
+            return;
+        };
+        let admin = sqlx::PgPool::connect(&url).await.unwrap();
+        let schema = format!("nfo_page_{}", uuid::Uuid::new_v4().simple());
+        sqlx::raw_sql(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema}")))
+            .execute(&admin)
+            .await
+            .unwrap();
+        let options: sqlx::postgres::PgConnectOptions = url.parse().unwrap();
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_with(options.options([("search_path", schema.as_str())]))
+            .await
+            .unwrap();
+        scryer_infrastructure_datastore::postgres::replay_source_catalog_for_fresh_install(
+            &pool, None,
+        )
+        .await
+        .unwrap();
+        let datastore =
+            crate::queries::sql_runtime::StoreDatastore::Postgres { pool: pool.clone() };
+        let titles = TitleStore::new(datastore.clone());
+        let files = MediaFileStore::new(datastore);
+        // Three titles with 130, 0 and 5 files: the first page is full inside one title, the next crosses titles.
+        let mut ids = Vec::new();
+        for (name, count) in [("pg-a", 130usize), ("pg-b", 0), ("pg-c", 5)] {
+            let mut title = make_test_series_title(name);
+            title.name = name.to_owned();
+            titles.create(title).await.unwrap();
+            for n in 0..count {
+                files
+                    .insert_media_file(&InsertMediaFileInput {
+                        title_id: name.into(),
+                        file_path: format!("/synthetic/{name}/{n:04}.mkv"),
+                        ..Default::default()
+                    })
+                    .await
+                    .unwrap();
+            }
+            ids.push(name.to_owned());
+        }
+        let mut seen: Vec<(String, String)> = Vec::new();
+        let mut cursor = (String::new(), String::new());
+        loop {
+            let page = files
+                .nfo_generation_page(&ids, &cursor.0, &cursor.1)
+                .await
+                .unwrap();
+            assert!(page.len() <= 100);
+            let Some(last) = page.last().cloned() else {
+                break;
+            };
+            seen.extend(page);
+            cursor = last;
+        }
+        assert_eq!(seen.len(), 135);
+        let titles_in_order: Vec<_> = seen.iter().map(|(title, _)| title.as_str()).collect();
+        assert!(titles_in_order.windows(2).all(|pair| pair[0] <= pair[1]));
+        assert_eq!(seen.iter().filter(|(title, _)| title == "pg-c").count(), 5);
+        // Within a title the ids follow the database order, which is what the cursor compares.
+        let mut unique: Vec<_> = seen.iter().map(|(_, id)| id.clone()).collect();
+        unique.sort();
+        unique.dedup();
+        assert_eq!(unique.len(), 135, "no file repeats or is skipped");
+        pool.close().await;
+        sqlx::raw_sql(sqlx::AssertSqlSafe(format!("DROP SCHEMA {schema} CASCADE")))
+            .execute(&admin)
+            .await
+            .unwrap();
+    }
+
     #[tokio::test]
     async fn score_evaluation_episode_selection_deduplicates_shared_files() {
         use scryer_application::ScoreRefreshSelection;
@@ -6251,6 +6362,41 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(second_page, nfo_page[1..]);
+        // The cursor crosses titles: a second selected title follows the first in id order, an unselected one is skipped.
+        for title in ["selected-b", "other"] {
+            title_store(&services)
+                .create(make_test_series_title(title))
+                .await
+                .unwrap();
+        }
+        for (title, path) in [("selected-b", "b1"), ("selected-b", "b2"), ("other", "o1")] {
+            files
+                .insert_media_file(&InsertMediaFileInput {
+                    title_id: title.into(),
+                    file_path: format!("/synthetic/{path}.mkv"),
+                    ..Default::default()
+                })
+                .await
+                .unwrap();
+        }
+        let both = vec!["selected".to_owned(), "selected-b".to_owned()];
+        let mut seen = Vec::new();
+        let mut cursor = (String::new(), String::new());
+        loop {
+            let page = files
+                .nfo_generation_page(&both, &cursor.0, &cursor.1)
+                .await
+                .unwrap();
+            let Some(last) = page.last().cloned() else {
+                break;
+            };
+            seen.extend(page);
+            cursor = last;
+        }
+        assert_eq!(seen.len(), 5);
+        assert!(seen.windows(2).all(|pair| pair[0] < pair[1]));
+        assert_eq!(seen[0].0, "selected");
+        assert!(seen.iter().all(|(title, _)| title != "other"));
         let page = files.list_media_files_by_ids(&expected).await.unwrap();
         let mut page_ids = page.iter().map(|file| file.id.clone()).collect::<Vec<_>>();
         page_ids.sort();

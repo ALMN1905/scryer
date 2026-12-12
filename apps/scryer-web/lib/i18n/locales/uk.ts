@@ -16512,6 +16512,38 @@ const uk: LocaleDictionary = {
     "Сервер зображень більше не надає це зображення. Виберіть інше.",
   "titleArtwork.refusal.fetchFailed":
     "Зараз не вдалося отримати це зображення. Нічого не змінено; спробуйте ще раз трохи згодом.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Запусків NFO ще не було.",
+  "nfo.counts":
+    "записано: {{written}}, збережено: {{skipped}}, помилок: {{failed}}",
+  "nfo.running": "Виконується",
+  "nfo.canceled": "скасовано",
+  "nfo.reason.noFiles": "Немає файлів для опису",
+  "nfo.reason.outsideLibrary": "Тека за межами бібліотеки",
+  "nfo.reason.writeFailed": "Не вдалося записати NFO",
+  "nfo.reason.renderFailed": "Не вдалося створити NFO зі збережених даних",
+  "nfo.moreTitles": "Проблемні назви, яких немає в списку: {{count}}",
+  "nfo.titlesTotal": "Назв у цьому запуску: {{count}}",
+  "nfo.runFailed":
+    "Запуск зупинився до завершення; уже записані NFO збережено.",
+  "nfo.reason.busy": "Використовується іншою операцією, спробуйте пізніше",
+  "nfo.reason.missingOnDisk": "Теки або файлу немає на диску",
+  "nfo.reason.unavailable": "Ця назва вам більше не доступна",
+  "nfo.reason.noFolder": "Назва не має шляху до теки",
+  "nfo.reason.fileGone": "Файл видалено, перш ніж до нього дійшла черга",
+  "nfo.reason.notReached":
+    "Запуск скасовано, перш ніж дійшла черга до цієї назви",
+  "nfo.cancelFailed": "Не вдалося скасувати запуск NFO.",
+  "nfo.create": "Створити NFO",
+  "nfo.onlyMissing": "Лише відсутні",
+  "nfo.missingAndExisting": "Відсутні та наявні",
+  "nfo.replaceWarning":
+    "Якщо вибрати «Відсутні та наявні», наявні файли NFO буде замінено.",
+  "nfo.failed": "Не вдалося почати створення NFO.",
+  "jobs.builtin.NfoGeneration.name": "Створити NFO",
+  "jobs.builtin.NfoGeneration.description": "Створює NFO для вибраних назв.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Виберіть принаймні одну назву.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Черга NFO заповнена.",
 };
 
 export default uk;

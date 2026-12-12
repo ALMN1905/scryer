@@ -11565,7 +11565,7 @@ enum JobKeyValue {
 	"""
 	MEDIA_FILE_RESCORE
 	"""
-	On-demand NFO sidecar generation.
+	On-demand generation of NFO sidecars.
 	"""
 	NFO_GENERATION
 	"""
@@ -23843,11 +23843,25 @@ type MutationRoot {
 	"""
 	Create missing NFOs or explicitly replace existing NFOs for titles.
 	"""
-	startNfoGeneration(titleIds: [ID!]!, replaceExisting: Boolean!): JobRunPayload!
+	startNfoGeneration(
+		"""
+		Titles to write NFOs for. Every title must be one the caller can manage.
+		"""
+		titleIds: [ID!]!,
+		"""
+		False writes only the NFOs that are missing; true also overwrites the ones that exist.
+		"""
+		replaceExisting: Boolean!
+	): JobRunPayload!
 	"""
-	Cancel a generation job started by this user.
+	Cancel a generation job. Allowed for the user who started it and for a user who can manage every title in it.
 	"""
-	cancelNfoGeneration(runId: ID!): Boolean!
+	cancelNfoGeneration(
+		"""
+		Run to cancel, from startNfoGeneration or the NFO_GENERATION job runs.
+		"""
+		runId: ID!
+	): Boolean!
 	"""
 	Cancel queued or active scoring work, retaining evaluations already saved.
 	"""

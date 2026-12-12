@@ -451,6 +451,7 @@ export const ACTIVITY_SECTION_PATH: Record<ActivitySection, string> = {
   activity: "activity",
   import: "import",
   history: "history",
+  nfo: "nfo",
 };
 
 /** Query parameters that open one history row: its title and its event. */
@@ -1055,7 +1056,7 @@ export function resolveAppRoute(
     const section = normalizedSegments[1] ?? "activity";
     if (
       rawSegments.length > 2 ||
-      !["activity", "import", "history"].includes(section)
+      !["activity", "import", "history", "nfo"].includes(section)
     ) {
       return { kind: "not-found" };
     }

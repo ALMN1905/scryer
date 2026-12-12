@@ -9246,6 +9246,32 @@ const nl: LocaleDictionary = {
   "scoring.systemRule": "Systeemregel",
   "scoring.rejected": "Afgewezen",
   "scoring.refreshOne": "Score vernieuwen",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Nog geen NFO-uitvoeringen.",
+  "nfo.counts":
+    "{{written}} geschreven, {{skipped}} behouden, {{failed}} mislukt",
+  "nfo.running": "Bezig",
+  "nfo.canceled": "geannuleerd",
+  "nfo.reason.noFiles": "Geen bestanden om te beschrijven",
+  "nfo.reason.outsideLibrary": "De map ligt buiten de bibliotheek",
+  "nfo.reason.writeFailed": "De NFO kon niet worden geschreven",
+  "nfo.reason.renderFailed":
+    "De NFO kon niet uit de opgeslagen gegevens worden opgebouwd",
+  "nfo.moreTitles":
+    "Titels met een probleem die niet getoond worden: {{count}}",
+  "nfo.titlesTotal": "Titels in deze run: {{count}}",
+  "nfo.runFailed":
+    "De run is gestopt voordat hij klaar was; reeds geschreven NFO's zijn bewaard.",
+  "nfo.reason.busy":
+    "In gebruik door een andere bewerking, probeer het later opnieuw",
+  "nfo.reason.missingOnDisk": "De map of het bestand staat niet op schijf",
+  "nfo.reason.unavailable": "De titel is niet meer voor je beschikbaar",
+  "nfo.reason.noFolder": "De titel heeft geen mappad",
+  "nfo.reason.fileGone":
+    "Het bestand is verwijderd voordat het aan de beurt was",
+  "nfo.reason.notReached":
+    "De run is geannuleerd voordat deze titel aan de beurt was",
+  "nfo.cancelFailed": "De NFO-run kon niet worden geannuleerd.",
   "nfo.create": "NFO’s maken",
   "nfo.onlyMissing": "Alleen ontbrekende",
   "nfo.missingAndExisting": "Ontbrekende en bestaande",
@@ -9255,10 +9281,8 @@ const nl: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.name": "NFO’s maken",
   "jobs.builtin.NfoGeneration.description":
     "Maak NFO-bestanden voor geselecteerde titels.",
-  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecteer 1 tot 1000 titels.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecteer ten minste één titel.",
   "error.reason.JOB_NFO_QUEUE_FULL": "De NFO-wachtrij is vol.",
-  "error.reason.JOB_NFO_ITEM_BUSY":
-    "Een geselecteerde titel of bestand is bezet.",
   "scoring.refreshSelected": "Scores vernieuwen",
   "scoring.refreshFailed":
     "Kan scores niet vernieuwen. Controleer je selectie en rechten.",

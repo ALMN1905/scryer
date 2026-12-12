@@ -9373,6 +9373,28 @@ const es: LocaleDictionary = {
   "scoring.systemRule": "Regla del sistema",
   "scoring.rejected": "Rechazado",
   "scoring.refreshOne": "Actualizar puntuación",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Todavía no hay ejecuciones de NFO.",
+  "nfo.counts":
+    "{{written}} escritos, {{skipped}} conservados, {{failed}} fallidos",
+  "nfo.running": "En curso",
+  "nfo.canceled": "cancelada",
+  "nfo.reason.noFiles": "No hay archivos que describir",
+  "nfo.reason.outsideLibrary": "La carpeta está fuera de la biblioteca",
+  "nfo.reason.writeFailed": "No se pudo escribir el NFO",
+  "nfo.reason.renderFailed": "No se pudo crear el NFO con los datos guardados",
+  "nfo.moreTitles": "Títulos con problemas que no se muestran: {{count}}",
+  "nfo.titlesTotal": "Títulos en esta ejecución: {{count}}",
+  "nfo.runFailed":
+    "La ejecución se detuvo antes de terminar; los NFO ya escritos se conservaron.",
+  "nfo.reason.busy": "En uso por otra operación, inténtalo de nuevo más tarde",
+  "nfo.reason.missingOnDisk": "La carpeta o el archivo no está en el disco",
+  "nfo.reason.unavailable": "El título ya no está disponible para ti",
+  "nfo.reason.noFolder": "El título no tiene ruta de carpeta",
+  "nfo.reason.fileGone": "El archivo se eliminó antes de llegar a él",
+  "nfo.reason.notReached":
+    "La ejecución se canceló antes de llegar a este título",
+  "nfo.cancelFailed": "No se pudo cancelar la ejecución de NFO.",
   "nfo.create": "Crear NFO",
   "nfo.onlyMissing": "Solo los que faltan",
   "nfo.missingAndExisting": "Faltantes y existentes",
@@ -9382,11 +9404,8 @@ const es: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.name": "Crear NFO",
   "jobs.builtin.NfoGeneration.description":
     "Crea archivos NFO para los títulos seleccionados.",
-  "error.reason.JOB_NFO_SELECTION_REQUIRED":
-    "Selecciona entre 1 y 1000 títulos.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecciona al menos un título.",
   "error.reason.JOB_NFO_QUEUE_FULL": "La cola de NFO está llena.",
-  "error.reason.JOB_NFO_ITEM_BUSY":
-    "Un título o archivo seleccionado está ocupado.",
   "scoring.refreshSelected": "Actualizar puntuaciones",
   "scoring.refreshFailed":
     "No se pudieron actualizar las puntuaciones. Revisa tu selección y tus permisos.",

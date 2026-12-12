@@ -16489,6 +16489,39 @@ const sr: LocaleDictionary = {
     "Сервер слика више не нуди ову слику. Изаберите другу.",
   "titleArtwork.refusal.fetchFailed":
     "Слику тренутно није могуће преузети. Ништа није промењено; покушајте поново ускоро.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Још нема NFO покретања.",
+  "nfo.counts":
+    "{{written}} уписано, {{skipped}} задржано, {{failed}} неуспешно",
+  "nfo.running": "У току",
+  "nfo.canceled": "отказано",
+  "nfo.reason.noFiles": "Нема датотека за опис",
+  "nfo.reason.outsideLibrary": "Фасцикла је ван библиотеке",
+  "nfo.reason.writeFailed": "NFO није могао да се упише",
+  "nfo.reason.renderFailed":
+    "NFO није могао да се направи од сачуваних података",
+  "nfo.moreTitles": "Наслови са проблемом који нису наведени: {{count}}",
+  "nfo.titlesTotal": "Наслова у овом покретању: {{count}}",
+  "nfo.runFailed":
+    "Покретање је стало пре краја; већ уписани NFO фајлови су задржани.",
+  "nfo.reason.busy": "Користи га друга радња, покушајте касније",
+  "nfo.reason.missingOnDisk": "Фасцикла или датотека није на диску",
+  "nfo.reason.unavailable": "Наслов вам више није доступан",
+  "nfo.reason.noFolder": "Наслов нема путању фасцикле",
+  "nfo.reason.fileGone": "Датотека је обрисана пре него што је стигла на ред",
+  "nfo.reason.notReached":
+    "Покретање је отказано пре него што је овај наслов стигао на ред",
+  "nfo.cancelFailed": "Није могуће отказати NFO покретање.",
+  "nfo.create": "Направи NFO",
+  "nfo.onlyMissing": "Само недостајући",
+  "nfo.missingAndExisting": "Недостајући и постојећи",
+  "nfo.replaceWarning":
+    "Постојеће NFO датотеке биће замењене ако изаберете „Недостајући и постојећи“.",
+  "nfo.failed": "Није могуће покренути прављење NFO датотека.",
+  "jobs.builtin.NfoGeneration.name": "Направи NFO",
+  "jobs.builtin.NfoGeneration.description": "Прави NFO за изабране наслове.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Изаберите бар један наслов.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFO ред је пун.",
 };
 
 export default sr;

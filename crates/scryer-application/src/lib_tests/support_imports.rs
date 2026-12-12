@@ -514,6 +514,26 @@ impl MediaFileRepository for MockMediaFileRepo {
         Ok(())
     }
 
+    async fn nfo_generation_page(
+        &self,
+        title_ids: &[String],
+        after_title: &str,
+        after_file: &str,
+    ) -> AppResult<Vec<(String, String)>> {
+        let mut rows: Vec<(String, String)> = self
+            .store
+            .lock()
+            .await
+            .iter()
+            .filter(|file| title_ids.contains(&file.title_id))
+            .map(|file| (file.title_id.clone(), file.id.clone()))
+            .filter(|(title, file)| (title.as_str(), file.as_str()) > (after_title, after_file))
+            .collect();
+        rows.sort();
+        rows.truncate(100);
+        Ok(rows)
+    }
+
     async fn get_score_evaluation(
         &self,
         file_id: &str,

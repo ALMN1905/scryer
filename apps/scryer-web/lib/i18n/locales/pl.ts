@@ -16611,6 +16611,39 @@ const pl: LocaleDictionary = {
     "Serwer obrazów nie udostępnia już tej grafiki. Wybierz inną.",
   "titleArtwork.refusal.fetchFailed":
     "Nie udało się teraz pobrać tej grafiki. Nic nie zostało zmienione; spróbuj ponownie za chwilę.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Nie było jeszcze generowania NFO.",
+  "nfo.counts":
+    "zapisane: {{written}}, zachowane: {{skipped}}, nieudane: {{failed}}",
+  "nfo.running": "W toku",
+  "nfo.canceled": "anulowano",
+  "nfo.reason.noFiles": "Brak plików do opisania",
+  "nfo.reason.outsideLibrary": "Folder znajduje się poza biblioteką",
+  "nfo.reason.writeFailed": "Nie udało się zapisać pliku NFO",
+  "nfo.reason.renderFailed":
+    "Nie udało się utworzyć pliku NFO z zapisanych danych",
+  "nfo.moreTitles": "Niewymienione tytuły z problemem: {{count}}",
+  "nfo.titlesTotal": "Tytuły w tym przebiegu: {{count}}",
+  "nfo.runFailed":
+    "Przebieg zatrzymał się przed końcem; zapisane już pliki NFO zostały zachowane.",
+  "nfo.reason.busy": "Używane przez inną operację, spróbuj później",
+  "nfo.reason.missingOnDisk": "Folderu lub pliku nie ma na dysku",
+  "nfo.reason.unavailable": "Tytuł nie jest już dla Ciebie dostępny",
+  "nfo.reason.noFolder": "Tytuł nie ma ścieżki folderu",
+  "nfo.reason.fileGone": "Plik usunięto, zanim do niego dotarto",
+  "nfo.reason.notReached": "Przebieg anulowano, zanim dotarto do tego tytułu",
+  "nfo.cancelFailed": "Nie udało się anulować generowania NFO.",
+  "nfo.create": "Utwórz pliki NFO",
+  "nfo.onlyMissing": "Tylko brakujące",
+  "nfo.missingAndExisting": "Brakujące i istniejące",
+  "nfo.replaceWarning":
+    "Po wybraniu opcji „Brakujące i istniejące” istniejące pliki NFO zostaną zastąpione.",
+  "nfo.failed": "Nie udało się rozpocząć generowania NFO.",
+  "jobs.builtin.NfoGeneration.name": "Utwórz pliki NFO",
+  "jobs.builtin.NfoGeneration.description":
+    "Tworzy pliki NFO dla wybranych tytułów.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Wybierz co najmniej jeden tytuł.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Kolejka NFO jest pełna.",
 };
 
 export default pl;

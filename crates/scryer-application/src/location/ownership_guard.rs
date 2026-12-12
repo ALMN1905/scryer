@@ -614,7 +614,7 @@ pub const RENAME_APPLY_ENTRY: GuardedEntry = GuardedEntry {
 pub const NFO_GENERATION_ENTRY: GuardedEntry = GuardedEntry {
     action: GuardedAction::MediaFileMutation,
     module: "library/nfo_generation.rs",
-    function: "acquire_nfo_leases",
+    function: "nfo_batch_leases",
     constant: "NFO_GENERATION_ENTRY",
 };
 
@@ -1532,6 +1532,10 @@ mod tests {
     /// Source of every module that registers a guarded entry point. The audit
     /// test reads these to prove a declared entry is actually wired.
     const GUARDED_ENTRY_SOURCES: &[(&str, &str)] = &[
+        (
+            "library/nfo_generation.rs",
+            include_str!("../library/nfo_generation.rs"),
+        ),
         (
             "catalog/workflow/collections.rs",
             include_str!("../catalog/workflow/collections.rs"),

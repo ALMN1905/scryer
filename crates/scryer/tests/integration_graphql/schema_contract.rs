@@ -1214,8 +1214,16 @@ async fn graphql_introspection_schema_census_matches_contract_baseline() {
     // Stopping a test of Expert arguments adds
     // `cancelTranscodeArgumentsTest`: 374->375.
     assert!(mutation_field_names.contains(&"cancelTranscodeArgumentsTest"));
+    // On-demand NFO generation adds startNfoGeneration and cancelNfoGeneration:
+    // 375->377.
+    for name in ["startNfoGeneration", "cancelNfoGeneration"] {
+        assert!(
+            mutation_field_names.contains(&name),
+            "missing mutation {name}"
+        );
+    }
     assert_eq!(
-        mutation_field_count, 375,
+        mutation_field_count, 377,
         "mutation fields: {mutation_field_names:?}"
     );
     // Cross-library transfer (T082, FR-055/FR-056) surfaces destination-title

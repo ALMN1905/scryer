@@ -16801,6 +16801,39 @@ const ro: LocaleDictionary = {
     "Serverul de imagini nu mai oferă această imagine. Alege alta.",
   "titleArtwork.refusal.fetchFailed":
     "Imaginea nu a putut fi descărcată acum. Nu s-a schimbat nimic; încearcă din nou în curând.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Nu există încă rulări NFO.",
+  "nfo.counts": "{{written}} scrise, {{skipped}} păstrate, {{failed}} eșuate",
+  "nfo.running": "În curs",
+  "nfo.canceled": "anulată",
+  "nfo.reason.noFiles": "Nu există fișiere de descris",
+  "nfo.reason.outsideLibrary": "Dosarul este în afara bibliotecii",
+  "nfo.reason.writeFailed": "Fișierul NFO nu a putut fi scris",
+  "nfo.reason.renderFailed":
+    "Fișierul NFO nu a putut fi generat din detaliile stocate",
+  "nfo.moreTitles": "Titluri cu probleme care nu sunt listate: {{count}}",
+  "nfo.titlesTotal": "Titluri în această rulare: {{count}}",
+  "nfo.runFailed":
+    "Rularea s-a oprit înainte de final; fișierele NFO deja scrise au fost păstrate.",
+  "nfo.reason.busy": "Folosit de altă operațiune, încercați mai târziu",
+  "nfo.reason.missingOnDisk": "Dosarul sau fișierul nu este pe disc",
+  "nfo.reason.unavailable": "Titlul nu vă mai este disponibil",
+  "nfo.reason.noFolder": "Titlul nu are o cale de dosar",
+  "nfo.reason.fileGone": "Fișierul a fost șters înainte de a fi procesat",
+  "nfo.reason.notReached":
+    "Rularea a fost anulată înainte de a ajunge la acest titlu",
+  "nfo.cancelFailed": "Rularea NFO nu a putut fi anulată.",
+  "nfo.create": "Creează fișiere NFO",
+  "nfo.onlyMissing": "Doar cele lipsă",
+  "nfo.missingAndExisting": "Cele lipsă și cele existente",
+  "nfo.replaceWarning":
+    "Fișierele NFO existente vor fi înlocuite când alegeți „Cele lipsă și cele existente”.",
+  "nfo.failed": "Generarea NFO nu a putut fi pornită.",
+  "jobs.builtin.NfoGeneration.name": "Creează fișiere NFO",
+  "jobs.builtin.NfoGeneration.description":
+    "Creează fișiere NFO pentru titlurile selectate.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selectați cel puțin un titlu.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "Coada NFO este plină.",
 };
 
 export default ro;

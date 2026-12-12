@@ -11399,6 +11399,7 @@ pub struct MediaFileHashCandidate {
 pub trait MediaFileRepository: Send + Sync {
     /// A bounded, ordered page of live file ids for NFO generation. The
     /// cursor is the last `(title_id, file_id)` returned by the previous page.
+    /// `title_ids` must be sorted and without duplicates (the caller sorts once per run).
     async fn nfo_generation_page(
         &self,
         _title_ids: &[String],

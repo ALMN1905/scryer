@@ -597,6 +597,7 @@ const ACTIVITY_SUB_PAGES: Array<{
   { id: "import", labelKey: "activity.import", icon: FolderInput },
   { id: "activity", labelKey: "activity.activity", icon: Activity },
   { id: "history", labelKey: "activity.history", icon: History },
+  { id: "nfo", labelKey: "activity.nfo", icon: FileText },
 ];
 
 const WANTED_SUB_PAGES: Array<{

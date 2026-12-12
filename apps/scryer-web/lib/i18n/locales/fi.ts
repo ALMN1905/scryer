@@ -16440,6 +16440,41 @@ const fi: LocaleDictionary = {
     "Kuvapalvelin ei enää tarjoa tätä kuvaa. Valitse toinen.",
   "titleArtwork.refusal.fetchFailed":
     "Kuvaa ei voitu hakea juuri nyt. Mitään ei muutettu; yritä hetken päästä uudelleen.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Ei vielä NFO-ajoja.",
+  "nfo.counts":
+    "{{written}} kirjoitettu, {{skipped}} säilytetty, {{failed}} epäonnistui",
+  "nfo.running": "Käynnissä",
+  "nfo.canceled": "peruutettu",
+  "nfo.reason.noFiles": "Ei kuvattavia tiedostoja",
+  "nfo.reason.outsideLibrary": "Kansio on kirjaston ulkopuolella",
+  "nfo.reason.writeFailed": "NFO-tiedostoa ei voitu kirjoittaa",
+  "nfo.reason.renderFailed":
+    "NFO-tiedostoa ei voitu muodostaa tallennetuista tiedoista",
+  "nfo.moreTitles": "Ongelmanimikkeitä, joita ei luetella: {{count}}",
+  "nfo.titlesTotal": "Nimikkeitä tässä ajossa: {{count}}",
+  "nfo.runFailed":
+    "Ajo pysähtyi ennen valmistumista; jo kirjoitetut NFO-tiedostot säilytettiin.",
+  "nfo.reason.busy": "Toinen toiminto käyttää tätä, yritä myöhemmin uudelleen",
+  "nfo.reason.missingOnDisk": "Kansiota tai tiedostoa ei ole levyllä",
+  "nfo.reason.unavailable": "Nimike ei ole enää käytettävissäsi",
+  "nfo.reason.noFolder": "Nimikkeellä ei ole kansiopolkua",
+  "nfo.reason.fileGone":
+    "Tiedosto poistettiin ennen kuin se ehdittiin käsitellä",
+  "nfo.reason.notReached":
+    "Ajo peruutettiin ennen kuin tähän nimikkeeseen päästiin",
+  "nfo.cancelFailed": "NFO-ajoa ei voitu peruuttaa.",
+  "nfo.create": "Luo NFO-tiedostot",
+  "nfo.onlyMissing": "Vain puuttuvat",
+  "nfo.missingAndExisting": "Puuttuvat ja olemassa olevat",
+  "nfo.replaceWarning":
+    "Olemassa olevat NFO-tiedostot korvataan, kun valitset Puuttuvat ja olemassa olevat.",
+  "nfo.failed": "NFO-tiedostojen luontia ei voitu aloittaa.",
+  "jobs.builtin.NfoGeneration.name": "Luo NFO-tiedostot",
+  "jobs.builtin.NfoGeneration.description":
+    "Luo NFO-tiedostot valituille nimikkeille.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Valitse vähintään yksi nimike.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFO-jono on täynnä.",
 };
 
 export default fi;

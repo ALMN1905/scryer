@@ -9405,6 +9405,30 @@ const fr: LocaleDictionary = {
   "scoring.systemRule": "Règle système",
   "scoring.rejected": "Rejetée",
   "scoring.refreshOne": "Actualiser le score",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Aucune génération de NFO pour le moment.",
+  "nfo.counts":
+    "{{written}} écrits, {{skipped}} conservés, {{failed}} en échec",
+  "nfo.running": "En cours",
+  "nfo.canceled": "annulée",
+  "nfo.reason.noFiles": "Aucun fichier à décrire",
+  "nfo.reason.outsideLibrary": "Le dossier est hors de la bibliothèque",
+  "nfo.reason.writeFailed": "Impossible d’écrire le NFO",
+  "nfo.reason.renderFailed":
+    "Impossible de créer le NFO à partir des informations enregistrées",
+  "nfo.moreTitles": "Titres avec un problème non listés : {{count}}",
+  "nfo.titlesTotal": "Titres de cette exécution : {{count}}",
+  "nfo.runFailed":
+    "L'exécution s'est arrêtée avant la fin ; les NFO déjà écrits ont été conservés.",
+  "nfo.reason.busy": "Utilisé par une autre opération, réessayez plus tard",
+  "nfo.reason.missingOnDisk":
+    "Le dossier ou le fichier n'est pas sur le disque",
+  "nfo.reason.unavailable": "Le titre n'est plus disponible pour vous",
+  "nfo.reason.noFolder": "Le titre n'a pas de chemin de dossier",
+  "nfo.reason.fileGone": "Le fichier a été supprimé avant son tour",
+  "nfo.reason.notReached":
+    "L'exécution a été annulée avant d'atteindre ce titre",
+  "nfo.cancelFailed": "Impossible d'annuler l'exécution des NFO.",
   "nfo.create": "Créer les NFO",
   "nfo.onlyMissing": "Manquants seulement",
   "nfo.missingAndExisting": "Manquants et existants",
@@ -9414,11 +9438,8 @@ const fr: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.name": "Créer les NFO",
   "jobs.builtin.NfoGeneration.description":
     "Créer des fichiers NFO pour les titres sélectionnés.",
-  "error.reason.JOB_NFO_SELECTION_REQUIRED":
-    "Sélectionnez entre 1 et 1000 titres.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Sélectionnez au moins un titre.",
   "error.reason.JOB_NFO_QUEUE_FULL": "La file d’attente NFO est pleine.",
-  "error.reason.JOB_NFO_ITEM_BUSY":
-    "Un titre ou fichier sélectionné est occupé.",
   "scoring.refreshSelected": "Actualiser les scores",
   "scoring.refreshFailed":
     "Impossible d'actualiser les scores. Vérifiez votre sélection et vos permissions.",

@@ -687,7 +687,13 @@ impl LibraryMutations {
     async fn start_nfo_generation(
         &self,
         ctx: &Context<'_>,
+        #[graphql(
+            desc = "Titles to write NFOs for. Every title must be one the caller can manage."
+        )]
         title_ids: Vec<ID>,
+        #[graphql(
+            desc = "False writes only the NFOs that are missing; true also overwrites the ones that exist."
+        )]
         replace_existing: bool,
     ) -> GqlResult<JobRunPayload> {
         let app = app_from_ctx(ctx)?;
@@ -702,8 +708,13 @@ impl LibraryMutations {
         .map_err(to_gql_error)
     }
 
-    /// Cancel a generation job started by this user.
-    async fn cancel_nfo_generation(&self, ctx: &Context<'_>, run_id: ID) -> GqlResult<bool> {
+    /// Cancel a generation job. Allowed for the user who started it and for a user who can manage every title in it.
+    async fn cancel_nfo_generation(
+        &self,
+        ctx: &Context<'_>,
+        #[graphql(desc = "Run to cancel, from startNfoGeneration or the NFO_GENERATION job runs.")]
+        run_id: ID,
+    ) -> GqlResult<bool> {
         let app = app_from_ctx(ctx)?;
         let actor = actor_from_ctx(ctx)?;
         app.cancel_nfo_generation(&actor, run_id.as_str())

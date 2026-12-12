@@ -9328,6 +9328,32 @@ const de: LocaleDictionary = {
   "scoring.systemRule": "Systemregel",
   "scoring.rejected": "Abgelehnt",
   "scoring.refreshOne": "Punktzahl aktualisieren",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Noch keine NFO-Läufe.",
+  "nfo.counts":
+    "{{written}} geschrieben, {{skipped}} behalten, {{failed}} fehlgeschlagen",
+  "nfo.running": "Läuft",
+  "nfo.canceled": "abgebrochen",
+  "nfo.reason.noFiles": "Keine Dateien zu beschreiben",
+  "nfo.reason.outsideLibrary": "Der Ordner liegt außerhalb der Bibliothek",
+  "nfo.reason.writeFailed": "Die NFO konnte nicht geschrieben werden",
+  "nfo.reason.renderFailed":
+    "Die NFO konnte aus den gespeicherten Angaben nicht erstellt werden",
+  "nfo.moreTitles":
+    "Titel mit Problemen, die nicht aufgelistet sind: {{count}}",
+  "nfo.titlesTotal": "Titel in diesem Lauf: {{count}}",
+  "nfo.runFailed":
+    "Der Lauf wurde vor dem Ende abgebrochen; bereits geschriebene NFO-Dateien wurden behalten.",
+  "nfo.reason.busy":
+    "Von einem anderen Vorgang belegt, später erneut versuchen",
+  "nfo.reason.missingOnDisk":
+    "Der Ordner oder die Datei ist nicht auf dem Datenträger",
+  "nfo.reason.unavailable": "Der Titel steht Ihnen nicht mehr zur Verfügung",
+  "nfo.reason.noFolder": "Der Titel hat keinen Ordnerpfad",
+  "nfo.reason.fileGone": "Die Datei wurde vor dem Schreiben gelöscht",
+  "nfo.reason.notReached":
+    "Der Lauf wurde abgebrochen, bevor dieser Titel an der Reihe war",
+  "nfo.cancelFailed": "Der NFO-Lauf konnte nicht abgebrochen werden.",
   "nfo.create": "NFOs erstellen",
   "nfo.onlyMissing": "Nur fehlende",
   "nfo.missingAndExisting": "Fehlende und vorhandene",
@@ -9337,10 +9363,9 @@ const de: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.name": "NFOs erstellen",
   "jobs.builtin.NfoGeneration.description":
     "NFO-Dateien für ausgewählte Titel erstellen.",
-  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Wähle 1 bis 1000 Titel aus.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED":
+    "Wähle mindestens einen Titel aus.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Die NFO-Warteschlange ist voll.",
-  "error.reason.JOB_NFO_ITEM_BUSY":
-    "Ein ausgewählter Titel oder eine Datei wird verwendet.",
   "scoring.refreshSelected": "Punktzahlen aktualisieren",
   "scoring.refreshFailed":
     "Punktzahlen konnten nicht aktualisiert werden. Prüfe deine Auswahl und Berechtigungen.",

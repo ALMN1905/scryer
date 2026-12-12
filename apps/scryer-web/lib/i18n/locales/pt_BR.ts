@@ -9337,6 +9337,28 @@ const pt_BR: LocaleDictionary = {
   "scoring.systemRule": "Regra do sistema",
   "scoring.rejected": "Rejeitado",
   "scoring.refreshOne": "Atualizar pontuação",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Ainda não há execuções de NFO.",
+  "nfo.counts":
+    "{{written}} gravados, {{skipped}} mantidos, {{failed}} com falha",
+  "nfo.running": "Em execução",
+  "nfo.canceled": "cancelada",
+  "nfo.reason.noFiles": "Nenhum arquivo para descrever",
+  "nfo.reason.outsideLibrary": "A pasta está fora da biblioteca",
+  "nfo.reason.writeFailed": "Não foi possível gravar o NFO",
+  "nfo.reason.renderFailed": "Não foi possível criar o NFO com os dados salvos",
+  "nfo.moreTitles": "Títulos com problema não listados: {{count}}",
+  "nfo.titlesTotal": "Títulos nesta execução: {{count}}",
+  "nfo.runFailed":
+    "A execução parou antes de terminar; os NFOs já gravados foram mantidos.",
+  "nfo.reason.busy": "Em uso por outra operação, tente novamente mais tarde",
+  "nfo.reason.missingOnDisk": "A pasta ou o arquivo não está no disco",
+  "nfo.reason.unavailable": "O título não está mais disponível para você",
+  "nfo.reason.noFolder": "O título não tem caminho de pasta",
+  "nfo.reason.fileGone": "O arquivo foi excluído antes de ser processado",
+  "nfo.reason.notReached":
+    "A execução foi cancelada antes de chegar a este título",
+  "nfo.cancelFailed": "Não foi possível cancelar a execução de NFO.",
   "nfo.create": "Criar NFOs",
   "nfo.onlyMissing": "Somente ausentes",
   "nfo.missingAndExisting": "Ausentes e existentes",
@@ -9346,10 +9368,8 @@ const pt_BR: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.name": "Criar NFOs",
   "jobs.builtin.NfoGeneration.description":
     "Cria arquivos NFO para os títulos selecionados.",
-  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecione de 1 a 1000 títulos.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecione pelo menos um título.",
   "error.reason.JOB_NFO_QUEUE_FULL": "A fila de NFOs está cheia.",
-  "error.reason.JOB_NFO_ITEM_BUSY":
-    "Um título ou arquivo selecionado está ocupado.",
   "scoring.refreshSelected": "Atualizar pontuações",
   "scoring.refreshFailed":
     "Não foi possível atualizar as pontuações. Verifique sua seleção e suas permissões.",

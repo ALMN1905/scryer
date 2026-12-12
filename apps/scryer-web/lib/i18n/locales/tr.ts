@@ -16221,6 +16221,38 @@ const tr: LocaleDictionary = {
     "Görsel sunucusu artık bu görseli sunmuyor. Başka birini seçin.",
   "titleArtwork.refusal.fetchFailed":
     "Bu görsel şu anda alınamadı. Hiçbir şey değişmedi; biraz sonra tekrar deneyin.",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "Henüz NFO çalıştırması yok.",
+  "nfo.counts":
+    "{{written}} yazıldı, {{skipped}} korundu, {{failed}} başarısız",
+  "nfo.running": "Çalışıyor",
+  "nfo.canceled": "iptal edildi",
+  "nfo.reason.noFiles": "Açıklanacak dosya yok",
+  "nfo.reason.outsideLibrary": "Klasör kitaplığın dışında",
+  "nfo.reason.writeFailed": "NFO yazılamadı",
+  "nfo.reason.renderFailed": "NFO, kayıtlı ayrıntılardan oluşturulamadı",
+  "nfo.moreTitles": "Listelenmeyen sorunlu başlıklar: {{count}}",
+  "nfo.titlesTotal": "Bu çalıştırmadaki başlıklar: {{count}}",
+  "nfo.runFailed": "Çalıştırma bitmeden durdu; yazılmış NFO dosyaları korundu.",
+  "nfo.reason.busy":
+    "Başka bir işlem tarafından kullanılıyor, daha sonra yeniden deneyin",
+  "nfo.reason.missingOnDisk": "Klasör veya dosya diskte yok",
+  "nfo.reason.unavailable": "Başlık artık sizin için kullanılabilir değil",
+  "nfo.reason.noFolder": "Başlığın klasör yolu yok",
+  "nfo.reason.fileGone": "Dosya, sıra ona gelmeden silindi",
+  "nfo.reason.notReached": "Sıra bu başlığa gelmeden çalıştırma iptal edildi",
+  "nfo.cancelFailed": "NFO çalıştırması iptal edilemedi.",
+  "nfo.create": "NFO oluştur",
+  "nfo.onlyMissing": "Yalnızca eksikler",
+  "nfo.missingAndExisting": "Eksik ve mevcut olanlar",
+  "nfo.replaceWarning":
+    "Eksik ve mevcut olanlar seçildiğinde mevcut NFO dosyaları değiştirilir.",
+  "nfo.failed": "NFO oluşturma başlatılamadı.",
+  "jobs.builtin.NfoGeneration.name": "NFO oluştur",
+  "jobs.builtin.NfoGeneration.description":
+    "Seçili başlıklar için NFO oluşturur.",
+  "error.reason.JOB_NFO_SELECTION_REQUIRED": "En az bir başlık seçin.",
+  "error.reason.JOB_NFO_QUEUE_FULL": "NFO kuyruğu dolu.",
 };
 
 export default tr;

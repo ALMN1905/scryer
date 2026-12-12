@@ -9252,6 +9252,28 @@ const ja: LocaleDictionary = {
   "scoring.systemRule": "システムルール",
   "scoring.rejected": "却下",
   "scoring.refreshOne": "スコアを更新",
+  "activity.nfo": "NFO",
+  "nfo.runsEmpty": "NFO の実行履歴はまだありません。",
+  "nfo.counts": "作成 {{written}}、保持 {{skipped}}、失敗 {{failed}}",
+  "nfo.running": "実行中",
+  "nfo.canceled": "キャンセル",
+  "nfo.reason.noFiles": "記述するファイルがありません",
+  "nfo.reason.outsideLibrary": "フォルダーがライブラリの外にあります",
+  "nfo.reason.writeFailed": "NFO を書き込めませんでした",
+  "nfo.reason.renderFailed": "保存された情報から NFO を作成できませんでした",
+  "nfo.moreTitles": "一覧に表示していない問題のあるタイトル: {{count}}",
+  "nfo.titlesTotal": "この実行のタイトル数: {{count}}",
+  "nfo.runFailed":
+    "実行は完了前に停止しました。すでに書き込まれた NFO は保持されています。",
+  "nfo.reason.busy": "別の処理が使用中です。後でもう一度お試しください",
+  "nfo.reason.missingOnDisk":
+    "フォルダーまたはファイルがディスク上にありません",
+  "nfo.reason.unavailable": "このタイトルは利用できなくなりました",
+  "nfo.reason.noFolder": "タイトルにフォルダーパスがありません",
+  "nfo.reason.fileGone": "処理前にファイルが削除されました",
+  "nfo.reason.notReached":
+    "このタイトルに到達する前に実行がキャンセルされました",
+  "nfo.cancelFailed": "NFO の実行をキャンセルできませんでした。",
   "nfo.create": "NFOを作成",
   "nfo.onlyMissing": "不足分のみ",
   "nfo.missingAndExisting": "不足分と既存分",
@@ -9262,9 +9284,8 @@ const ja: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.description":
     "選択した作品のNFOファイルを作成します。",
   "error.reason.JOB_NFO_SELECTION_REQUIRED":
-    "1〜1000件の作品を選択してください。",
+    "タイトルを 1 つ以上選択してください。",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFOの待機列がいっぱいです。",
-  "error.reason.JOB_NFO_ITEM_BUSY": "選択した作品またはファイルは使用中です。",
   "scoring.refreshSelected": "スコアを更新",
   "scoring.refreshFailed":
     "スコアを更新できませんでした。選択内容と権限を確認してください。",
