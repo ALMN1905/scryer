@@ -121,7 +121,7 @@ turns it back on; use `gql.sh` meanwhile.
 A step `gql.sh operations/X.graphql vars.json` = `run_query` or
 `run_mutation` with `name: "X"` and the same variables. Result over 32 KiB is
 refused with `reason` `HTTP_MCP_RESULT_TOO_LARGE`: narrow with paging or
-filter variables. Every section 8 rule applies unchanged.
+filter variables. Every section 9 rule applies unchanged.
 
 ## 6. Reading errors
 
@@ -145,7 +145,32 @@ Scryer can run without login, or skip login for local IPs. Both trust only
 the bundled web client (signed header and cookie). A script cannot use them:
 without a key, requests get HTTP 401 or 403. Use an API key in every mode.
 
-## 8. Rules every Scryer skill follows
+## 8. NFO files for titles that already have files
+
+Scryer writes an NFO next to a video when it imports it. To write them for
+titles that were imported earlier:
+
+```graphql
+mutation Start($titleIds: [ID!]!) {
+  startNfoGeneration(titleIds: $titleIds, replaceExisting: false) { id }
+}
+```
+
+`replaceExisting: false` writes only the missing NFOs. `true` also overwrites
+the ones that exist; do it only after the operator says so for those titles.
+`cancelNfoGeneration(runId:)` stops a run; the user who started it or another
+user who can manage its titles may call it. The results
+are in the `jobRuns` of job key `NFO_GENERATION` (**Activity > NFO**
+in the web UI): written, kept and failed counts for the run, `titlesTotal`,
+`reasonTitles` (reason code to number of titles), and a row for each title with
+a failure or a reason (failures first, at most 100; `titlesOmitted` counts the rest; read one run at a time), with its
+counts and reason codes (`no_files`, `no_folder`, `outside_library`, `missing_on_disk`, `file_gone`,
+`busy`, `unavailable`, `not_reached`,
+`write_failed`, `render_failed`). A title or file in use by another operation is
+skipped with `busy` and the run goes on. Refusals: `JOB_NFO_SELECTION_REQUIRED`,
+`JOB_NFO_QUEUE_FULL`.
+
+## 9. Rules every Scryer skill follows
 
 - **Token discipline.** Bulk data to files. Read counts and summaries with
   `jq`, never whole responses. See `references/token-discipline.md`.
