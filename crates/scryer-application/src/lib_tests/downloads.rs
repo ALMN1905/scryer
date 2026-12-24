@@ -32656,6 +32656,56 @@ async fn nfo_run_makes_no_folder_and_no_sidecar_for_media_that_is_gone() {
     assert!(!movie.folder.exists(), "the folder was not created again");
 }
 
+/// The series sidecar goes with the episode files: none without a file on disk, one however many files there are.
+#[tokio::test]
+async fn nfo_run_writes_the_series_sidecar_only_with_an_episode_file_on_disk() {
+    let media_files = Arc::new(MockMediaFileRepo::default());
+    let (fixture, _) = build_fail_closed_pack_fixture(FailClosedPackFixtureOptions {
+        series_root_at_library_dir: true,
+        media_files: media_files.clone(),
+        ..Default::default()
+    })
+    .await;
+    let (app, user) = (&fixture.app, &fixture.user);
+    let ids = vec![fixture.title.id.clone()];
+    let folder = fixture.library_dir.path().join("Fail Closed Pack");
+    let season = folder.join("Season 01");
+    std::fs::create_dir_all(&season).expect("season folder");
+    let series_sidecar = folder.join("tvshow.nfo");
+
+    let (_, no_files) = finished_nfo_run(app, user, ids.clone(), true).await;
+    assert_eq!(no_files["written"], 0, "{no_files}");
+    assert_eq!(no_files["failed"], 0, "{no_files}");
+    assert_eq!(no_files["reasonTitles"]["no_files"], 1, "{no_files}");
+    assert!(!series_sidecar.exists(), "the folder alone is not enough");
+
+    let files = ["one.mkv", "two.mkv"].map(|name| season.join(name));
+    for (n, file) in files.iter().enumerate() {
+        media_files.store.lock().await.push(TitleMediaFile {
+            id: format!("nfo-episode-file-{n}"),
+            title_id: fixture.title.id.clone(),
+            file_path: file.to_string_lossy().into_owned(),
+            created_at: chrono::Utc::now().to_rfc3339(),
+            ..Default::default()
+        });
+    }
+    let (_, gone) = finished_nfo_run(app, user, ids.clone(), true).await;
+    assert_eq!(gone["written"], 0, "{gone}");
+    assert_eq!(gone["reasonTitles"]["missing_on_disk"], 1, "{gone}");
+    assert!(
+        !series_sidecar.exists(),
+        "cataloged files that are gone do not count"
+    );
+
+    for file in &files {
+        std::fs::write(file, b"media").expect("media file");
+    }
+    // The files have no episode here, so only the series sidecar can be written.
+    let (_, present) = finished_nfo_run(app, user, ids, true).await;
+    assert_eq!(present["written"], 1, "{present}");
+    assert!(series_sidecar.exists());
+}
+
 #[cfg(unix)]
 #[tokio::test]
 async fn nfo_run_does_not_write_through_a_link_that_leaves_the_library() {

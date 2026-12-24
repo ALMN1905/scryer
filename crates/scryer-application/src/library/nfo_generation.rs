@@ -239,8 +239,6 @@ enum NfoTarget {
     Outside,
 }
 
-/// Number of titles whose ratings and credits are read together.
-const NFO_DETAILS_BATCH: usize = 100;
 /// Titles listed in a run's result. A library-wide problem would otherwise store a row per title.
 const NFO_RESULT_ROWS_MAX: usize = 100;
 /// The least time between two progress writes of a running job.
@@ -277,6 +275,19 @@ async fn check_nfo_folder(
     } else {
         NfoTarget::Outside
     }
+}
+
+/// [`check_nfo_folder`], resolved once for each folder of the title being worked.
+async fn folder_verdict<'a>(
+    checked: &'a mut HashMap<std::path::PathBuf, NfoTarget>,
+    real_roots: Option<&[std::path::PathBuf]>,
+    folder: &std::path::Path,
+) -> &'a NfoTarget {
+    if !checked.contains_key(folder) {
+        let verdict = check_nfo_folder(real_roots, folder).await;
+        checked.insert(folder.to_path_buf(), verdict);
+    }
+    &checked[folder]
 }
 
 impl AppUseCase {
@@ -503,106 +514,12 @@ impl AppUseCase {
             } else {
                 NfoWriteMode::MissingOnly
             };
-            let mut series: Vec<&Title> = title_map
-                .values()
-                .filter(|title| title.facet != MediaFacet::Movie)
-                .collect();
-            series.sort_unstable_by(|a, b| a.id.cmp(&b.id));
-            'series: for chunk in series.chunks(NFO_DETAILS_BATCH) {
-                if cancel.is_cancelled() {
-                    break;
-                }
-                if last_progress.elapsed() >= NFO_PROGRESS_INTERVAL {
-                    last_progress = std::time::Instant::now();
-                    let (written, skipped, failed_so_far) = nfo_totals(&results, failed);
-                    run.progress_json = Some(serde_json::json!({"phase":"writing","written":written,"skipped":skipped,"failed":failed_so_far}).to_string());
-                    run.updated_at = self.runtime.environment.now();
-                    run = self.services.events.job_runs.update_job_run(&run).await?;
-                    self.runtime
-                        .jobs
-                        .job_run_tracker
-                        .upsert_active_run(JobRun::from_record(&run, None))
-                        .await;
-                }
-                // Ratings and credits are read once for each batch of titles, so memory stays bounded by the batch.
-                let chunk_ids: Vec<String> = chunk.iter().map(|title| title.id.clone()).collect();
-                let (ratings, credits) = self.nfo_titles_details(&chunk_ids).await?;
-                let leases = self.nfo_batch_leases(&chunk_ids).await?;
-                let default_rating = TitleRatingSummary::default();
-                for title in chunk {
-                    if cancel.is_cancelled() {
-                        break 'series;
-                    }
-                    let result = results.entry(title.id.clone()).or_default();
-                    // A title with no folder has no files yet: nothing to write, and nothing went wrong.
-                    let Some(folder) = title
-                        .folder_path
-                        .as_deref()
-                        .map(str::trim)
-                        .filter(|folder| !folder.is_empty())
-                    else {
-                        continue;
-                    };
-                    let inside = roots.get(&title.library_id).is_some_and(|roots| {
-                        roots.iter().any(|root| {
-                            crate::title_folder_rules::path_is_strictly_within(folder, root)
-                        })
-                    });
-                    if !inside {
-                        result.fail(NFO_RESULT_OUTSIDE_LIBRARY);
-                        continue;
-                    }
-                    let folder_path = crate::stored_paths::stored_path_to_path_buf(folder);
-                    // The guards come first: the folder is checked while a delete or rename cannot finish
-                    // between the check and the write.
-                    let Some(_guards) = self.nfo_item_guards(&title.id, None).await else {
-                        result.fail(NFO_RESULT_BUSY);
-                        continue;
-                    };
-                    if !matches!(leases.get(&title.id), Some(Some(_))) {
-                        result.fail(NFO_RESULT_BUSY);
-                        continue;
-                    }
-                    match check_nfo_folder(
-                        real_roots.get(&title.library_id).map(Vec::as_slice),
-                        &folder_path,
-                    )
-                    .await
-                    {
-                        NfoTarget::Ready => {}
-                        NfoTarget::Missing => {
-                            result.fail(NFO_RESULT_MISSING_ON_DISK);
-                            continue;
-                        }
-                        NfoTarget::Outside => {
-                            result.fail(NFO_RESULT_OUTSIDE_LIBRARY);
-                            continue;
-                        }
-                    }
-                    let path = folder_path.join("tvshow.nfo");
-                    if nfo_kept_as_is(&path, mode).await {
-                        result.skipped += 1;
-                        continue;
-                    }
-                    let context = NfoContext {
-                        ratings: &ratings
-                            .get(&title.id)
-                            .unwrap_or(&default_rating)
-                            .external_ratings,
-                        credits: credits
-                            .get(&title.id)
-                            .map(Vec::as_slice)
-                            .unwrap_or_default(),
-                        media_file: None,
-                        date_added: Some(title.created_at),
-                    };
-                    let content = render_tvshow_nfo(title, &context);
-                    result.record(write_nfo(&path, &content, mode).await);
-                }
-            }
             // Folders already resolved for the title being processed: the files of a title mostly share a folder, so
             // each one is resolved once.
             let mut checked_title = String::new();
+            // Whether the series sidecar of that title was handled: it is written once, with the first file found on disk,
+            // so a series without files gets none.
+            let mut series_done = false;
             let mut checked_dirs: HashMap<std::path::PathBuf, NfoTarget> = HashMap::new();
             let default_rating = TitleRatingSummary::default();
             let mut cursor = (String::new(), String::new());
@@ -642,6 +559,7 @@ impl AppUseCase {
                     if checked_title != title.id {
                         checked_title = title.id.clone();
                         checked_dirs.clear();
+                        series_done = false;
                     }
                     let result = results.entry(title.id.clone()).or_default();
                     if title
@@ -675,24 +593,46 @@ impl AppUseCase {
                         result.fail(NFO_RESULT_MISSING_ON_DISK);
                         continue;
                     }
+                    let library_roots = real_roots.get(&title.library_id).map(Vec::as_slice);
+                    let title_ratings = ratings.get(&title.id).unwrap_or(&default_rating);
+                    let title_credits = credits
+                        .get(&title.id)
+                        .map(Vec::as_slice)
+                        .unwrap_or_default();
                     if let Some(parent) = path.parent() {
-                        if !checked_dirs.contains_key(parent) {
-                            let verdict = check_nfo_folder(
-                                real_roots.get(&title.library_id).map(Vec::as_slice),
-                                parent,
-                            )
-                            .await;
-                            checked_dirs.insert(parent.to_path_buf(), verdict);
-                        }
-                        match checked_dirs.get(parent) {
-                            Some(NfoTarget::Ready) => {}
-                            Some(NfoTarget::Missing) => {
+                        match folder_verdict(&mut checked_dirs, library_roots, parent).await {
+                            NfoTarget::Ready => {}
+                            NfoTarget::Missing => {
                                 result.fail(NFO_RESULT_MISSING_ON_DISK);
                                 continue;
                             }
-                            _ => {
+                            NfoTarget::Outside => {
                                 result.fail(NFO_RESULT_OUTSIDE_LIBRARY);
                                 continue;
+                            }
+                        }
+                    }
+                    if title.facet != MediaFacet::Movie && !series_done {
+                        series_done = true;
+                        let folder = crate::stored_paths::stored_path_to_path_buf(
+                            title.folder_path.as_deref().unwrap_or_default().trim(),
+                        );
+                        let series_path = folder.join("tvshow.nfo");
+                        match folder_verdict(&mut checked_dirs, library_roots, &folder).await {
+                            NfoTarget::Missing => result.fail(NFO_RESULT_MISSING_ON_DISK),
+                            NfoTarget::Outside => result.fail(NFO_RESULT_OUTSIDE_LIBRARY),
+                            NfoTarget::Ready if nfo_kept_as_is(&series_path, mode).await => {
+                                result.skipped += 1;
+                            }
+                            NfoTarget::Ready => {
+                                let context = NfoContext {
+                                    ratings: &title_ratings.external_ratings,
+                                    credits: title_credits,
+                                    media_file: None,
+                                    date_added: Some(title.created_at),
+                                };
+                                let content = render_tvshow_nfo(title, &context);
+                                result.record(write_nfo(&series_path, &content, mode).await);
                             }
                         }
                     }
@@ -711,11 +651,8 @@ impl AppUseCase {
                         episode_ids,
                         &page.episodes,
                         &page.links,
-                        ratings.get(&title.id).unwrap_or(&default_rating),
-                        credits
-                            .get(&title.id)
-                            .map(Vec::as_slice)
-                            .unwrap_or_default(),
+                        title_ratings,
+                        title_credits,
                     ) {
                         Ok(content) => content,
                         Err(error) => {
@@ -745,7 +682,7 @@ impl AppUseCase {
         }
         let canceled = cancel.is_cancelled() && !completed;
         let (written, skipped, failed) = nfo_totals(&results, failed);
-        // A selected title with no file and no folder of its own counts as `no_files` (or `not_reached`).
+        // A selected title with no file counts as `no_files` (or `not_reached`).
         let mut rows = names
             .into_iter()
             .map(|(id, name)| {
