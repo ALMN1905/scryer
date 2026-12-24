@@ -1,3 +1,5 @@
+export const NFO_JOB_KEY = "NFO_GENERATION";
+
 /** One NFO run as the Activity > NFO list shows it. */
 export type NfoRunTitle = {
   titleId: string;
@@ -109,4 +111,18 @@ export function nfoRuns(value: unknown): NfoRun[] {
       },
     ];
   });
+}
+
+/**
+ * Whether a job run event means the list must be read again: an NFO run the
+ * list does not have yet, or one that ended. Progress of a listed run does not.
+ */
+export function nfoRunEventChangesList(
+  runs: readonly NfoRun[] | null,
+  event: unknown,
+): boolean {
+  const run = record(event);
+  if (run.jobKey !== NFO_JOB_KEY || typeof run.id !== "string") return false;
+  const listed = runs?.find((entry) => entry.id === run.id);
+  return !listed || listed.running !== (run.completedAt == null);
 }

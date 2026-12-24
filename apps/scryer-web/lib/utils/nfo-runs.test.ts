@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { nfoRuns } from "./nfo-runs.ts";
+import { nfoRunEventChangesList, nfoRuns } from "./nfo-runs.ts";
 
 test("reads per-title results and maps reason codes to keys", () => {
   const [run] = nfoRuns([
@@ -101,4 +101,37 @@ test("a run that lists only part of its problem titles reports how many are not 
     { key: "nfo.reason.writeFailed", count: 700 },
   ]);
   assert.equal(run.failed, 700);
+});
+
+test("an event reloads the list only when an NFO run starts or ends", () => {
+  const runs = nfoRuns([
+    { id: "running", startedAt: "2026-01-02T03:04:05Z", completedAt: null },
+    {
+      id: "ended",
+      startedAt: "2026-01-02T03:04:05Z",
+      completedAt: "2026-01-02T03:04:06Z",
+    },
+  ]);
+  const event = (id: string, completedAt: string | null) => ({
+    jobKey: "NFO_GENERATION",
+    id,
+    completedAt,
+  });
+  assert.equal(nfoRunEventChangesList(runs, event("new", null)), true);
+  assert.equal(nfoRunEventChangesList(runs, event("running", null)), false);
+  assert.equal(
+    nfoRunEventChangesList(runs, event("running", "2026-01-02T03:04:07Z")),
+    true,
+  );
+  assert.equal(
+    nfoRunEventChangesList(runs, event("ended", "2026-01-02T03:04:06Z")),
+    false,
+  );
+  // The list is not loaded yet: read it again, the first answer may be older.
+  assert.equal(nfoRunEventChangesList(null, event("new", null)), true);
+  assert.equal(
+    nfoRunEventChangesList(runs, { ...event("new", null), jobKey: "RSS_SYNC" }),
+    false,
+  );
+  assert.equal(nfoRunEventChangesList(runs, undefined), false);
 });

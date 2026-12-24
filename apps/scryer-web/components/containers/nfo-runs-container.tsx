@@ -5,10 +5,17 @@ import { Button } from "@/components/ui/button";
 import { useGlobalStatus } from "@/lib/context/global-status-context";
 import { useTranslate } from "@/lib/context/translate-context";
 import { userFacingGraphQlErrorMessage } from "@/lib/graphql/error-message";
-import { jobRunsQuery } from "@/lib/graphql/queries";
-import { useReactiveRefresh } from "@/lib/context/reactive-refresh-context";
-import { forEventTypes } from "@/lib/reactive/domain-event-feed";
-import { nfoRuns, type NfoRun } from "@/lib/utils/nfo-runs";
+import {
+  activityJobRunEventsSubscription,
+  jobRunsQuery,
+} from "@/lib/graphql/queries";
+import { useDeferredWsSubscription } from "@/lib/hooks/use-deferred-ws-subscription";
+import {
+  NFO_JOB_KEY,
+  nfoRunEventChangesList,
+  nfoRuns,
+  type NfoRun,
+} from "@/lib/utils/nfo-runs";
 
 const RUN_LIMIT = 30;
 
@@ -31,7 +38,7 @@ export function NfoRunsContainer() {
     const { data, error: queryError } = await client
       .query(
         jobRunsQuery,
-        { jobKey: "NFO_GENERATION", limit: RUN_LIMIT },
+        { jobKey: NFO_JOB_KEY, limit: RUN_LIMIT },
         { requestPolicy: "network-only" },
       )
       .toPromise();
@@ -45,10 +52,6 @@ export function NfoRunsContainer() {
     setError(null);
     setRuns(nfoRuns(data?.jobRuns));
   }, [client, t]);
-
-  React.useEffect(() => {
-    void load();
-  }, [load]);
 
   const cancel = React.useCallback(
     async (runId: string) => {
@@ -76,18 +79,18 @@ export function NfoRunsContainer() {
     [client, load, setStatus, t],
   );
 
-  const { registerReactiveRefresh } = useReactiveRefresh();
-  React.useEffect(
-    () =>
-      registerReactiveRefresh({
-        aliasKey: "nfo-runs",
-        predicate: forEventTypes("JOB_RUN_STARTED", "JOB_RUN_COMPLETED"),
-        run: () => {
-          void load();
-        },
-      }),
-    [load, registerReactiveRefresh],
-  );
+  useDeferredWsSubscription<{ data?: { jobRunEvents?: unknown } }>({
+    requestKey: "jobRunEvents.nfoRuns",
+    request: { query: activityJobRunEventsSubscription },
+    startDelayMs: 0,
+    onStart: () => void load(),
+    onNext(result) {
+      if (nfoRunEventChangesList(runs, result.data?.jobRunEvents)) void load();
+    },
+    onError(subscriptionError) {
+      console.error("[nfo-runs] subscription error:", subscriptionError);
+    },
+  });
 
   return (
     <div className="space-y-3 p-4">
