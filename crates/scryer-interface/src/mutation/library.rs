@@ -683,7 +683,7 @@ impl LibraryMutations {
             .map_err(to_gql_error)
     }
 
-    /// Create missing NFOs or explicitly replace existing NFOs for titles.
+    /// Create missing NFOs or explicitly replace existing NFOs for titles. Needs experimental features to be enabled.
     async fn start_nfo_generation(
         &self,
         ctx: &Context<'_>,

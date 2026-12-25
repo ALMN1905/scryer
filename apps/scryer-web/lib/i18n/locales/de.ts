@@ -9366,6 +9366,8 @@ const de: LocaleDictionary = {
   "error.reason.JOB_NFO_SELECTION_REQUIRED":
     "Wähle mindestens einen Titel aus.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Die NFO-Warteschlange ist voll.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Zum Erstellen von NFOs müssen experimentelle Funktionen aktiviert sein.",
   "scoring.refreshSelected": "Punktzahlen aktualisieren",
   "scoring.refreshFailed":
     "Punktzahlen konnten nicht aktualisiert werden. Prüfe deine Auswahl und Berechtigungen.",

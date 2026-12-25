@@ -148,7 +148,8 @@ without a key, requests get HTTP 401 or 403. Use an API key in every mode.
 ## 8. NFO files for titles that already have files
 
 Scryer writes an NFO next to a video when it imports it. To write them for
-titles that were imported earlier:
+titles that were imported earlier (only where experimental features are
+enabled, General settings):
 
 ```graphql
 mutation Start($titleIds: [ID!]!) {
@@ -168,7 +169,8 @@ counts and reason codes (`no_files`, `no_folder`, `outside_library`, `missing_on
 `busy`, `unavailable`, `not_reached`,
 `write_failed`, `render_failed`). A title or file in use by another operation is
 skipped with `busy` and the run goes on. Refusals: `JOB_NFO_SELECTION_REQUIRED`,
-`JOB_NFO_QUEUE_FULL`.
+`JOB_NFO_QUEUE_FULL`, `JOB_NFO_DISABLED` (experimental features are off; a run
+already started goes on and can still be canceled).
 
 ## 9. Rules every Scryer skill follows
 

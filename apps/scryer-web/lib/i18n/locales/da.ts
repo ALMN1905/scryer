@@ -16504,6 +16504,8 @@ const da: LocaleDictionary = {
     "Opret NFO-filer for de valgte titler.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Vælg mindst én titel.",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO-køen er fuld.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Oprettelse af NFO-filer kræver, at eksperimentelle funktioner er slået til.",
 };
 
 export default da;

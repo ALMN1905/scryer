@@ -292,13 +292,21 @@ async fn folder_verdict<'a>(
 
 impl AppUseCase {
     /// Queue explicit NFO generation for the selected titles. Import-time
-    /// sidecars continue to use their existing missing-only policy.
+    /// sidecars continue to use their existing missing-only policy. Only a new
+    /// run needs experimental features: one already started ends, and can be
+    /// canceled, after they are turned off.
     pub async fn start_nfo_generation(
         &self,
         actor: &User,
         title_ids: Vec<String>,
         replace_existing: bool,
     ) -> AppResult<JobRun> {
+        if !self.experimental_features_enabled().await? {
+            return Err(AppError::validation_refused(
+                crate::error_reasons::jobs::NFO_DISABLED,
+                "NFO generation needs experimental features to be enabled",
+            ));
+        }
         let titles = self.prepare_nfo_titles(actor, &title_ids).await?;
         let ids: Vec<_> = titles.iter().map(|title| title.id.clone()).collect();
         let library_ids = titles

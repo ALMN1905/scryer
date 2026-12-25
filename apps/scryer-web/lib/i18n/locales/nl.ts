@@ -9283,6 +9283,8 @@ const nl: LocaleDictionary = {
     "Maak NFO-bestanden voor geselecteerde titels.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecteer ten minste één titel.",
   "error.reason.JOB_NFO_QUEUE_FULL": "De NFO-wachtrij is vol.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Voor het maken van NFO’s moeten experimentele functies aanstaan.",
   "scoring.refreshSelected": "Scores vernieuwen",
   "scoring.refreshFailed":
     "Kan scores niet vernieuwen. Controleer je selectie en rechten.",

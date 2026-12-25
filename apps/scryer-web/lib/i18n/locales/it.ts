@@ -9372,6 +9372,8 @@ const it: LocaleDictionary = {
     "Crea file NFO per i titoli selezionati.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Seleziona almeno un titolo.",
   "error.reason.JOB_NFO_QUEUE_FULL": "La coda NFO è piena.",
+  "error.reason.JOB_NFO_DISABLED":
+    "La creazione degli NFO richiede le funzioni sperimentali attive.",
   "scoring.refreshSelected": "Aggiorna punteggi",
   "scoring.refreshFailed":
     "Impossibile aggiornare i punteggi. Controlla la selezione e i permessi.",

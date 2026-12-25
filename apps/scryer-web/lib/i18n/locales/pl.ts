@@ -16644,6 +16644,8 @@ const pl: LocaleDictionary = {
     "Tworzy pliki NFO dla wybranych tytułów.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Wybierz co najmniej jeden tytuł.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Kolejka NFO jest pełna.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Tworzenie plików NFO wymaga włączonych funkcji eksperymentalnych.",
 };
 
 export default pl;

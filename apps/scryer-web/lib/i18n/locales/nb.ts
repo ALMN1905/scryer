@@ -16535,6 +16535,8 @@ const nb: LocaleDictionary = {
     "Opprett NFO-filer for valgte titler.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Velg minst én tittel.",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO-køen er full.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Oppretting av NFO-filer krever at eksperimentelle funksjoner er slått på.",
 };
 
 export default nb;

@@ -809,7 +809,8 @@ function RootSidebarContent({
 }: RootSidebarProps) {
   const t = useTranslate();
   const navScrollRef = React.useRef<HTMLDivElement>(null);
-  const { apiExplorerEnabled } = useInstanceFeatures();
+  const { apiExplorerEnabled, experimentalFeaturesEnabled } =
+    useInstanceFeatures();
   const transcodingAvailable = useTranscodingAvailable();
   const { isMobile, setOpenMobile } = useSidebar();
   const { resolvedTheme } = useTheme();
@@ -1146,9 +1147,11 @@ function RootSidebarContent({
   const visibleActivitySubPages = React.useMemo(
     () =>
       canViewLibraryInternals
-        ? ACTIVITY_SUB_PAGES
+        ? ACTIVITY_SUB_PAGES.filter(
+            (entry) => entry.id !== "nfo" || experimentalFeaturesEnabled,
+          )
         : ACTIVITY_SUB_PAGES.filter((entry) => entry.id === "import"),
-    [canViewLibraryInternals],
+    [canViewLibraryInternals, experimentalFeaturesEnabled],
   );
   const hasVisibleActivitySubnav = React.useMemo(
     () => visibleActivitySubPages.some((entry) => entry.id !== "activity"),

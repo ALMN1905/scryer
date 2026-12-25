@@ -16880,6 +16880,8 @@ const el: LocaleDictionary = {
     "Δημιουργία NFO για επιλεγμένους τίτλους.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Επιλέξτε τουλάχιστον έναν τίτλο.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Η ουρά NFO είναι γεμάτη.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Η δημιουργία NFO απαιτεί ενεργοποιημένες τις πειραματικές λειτουργίες.",
 };
 
 export default el;

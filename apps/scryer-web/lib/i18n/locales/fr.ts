@@ -9440,6 +9440,8 @@ const fr: LocaleDictionary = {
     "Créer des fichiers NFO pour les titres sélectionnés.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Sélectionnez au moins un titre.",
   "error.reason.JOB_NFO_QUEUE_FULL": "La file d’attente NFO est pleine.",
+  "error.reason.JOB_NFO_DISABLED":
+    "La création de NFO nécessite d'activer les fonctions expérimentales.",
   "scoring.refreshSelected": "Actualiser les scores",
   "scoring.refreshFailed":
     "Impossible d'actualiser les scores. Vérifiez votre sélection et vos permissions.",

@@ -9370,6 +9370,8 @@ const pt_BR: LocaleDictionary = {
     "Cria arquivos NFO para os títulos selecionados.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selecione pelo menos um título.",
   "error.reason.JOB_NFO_QUEUE_FULL": "A fila de NFOs está cheia.",
+  "error.reason.JOB_NFO_DISABLED":
+    "A criação de NFOs exige os recursos experimentais ativados.",
   "scoring.refreshSelected": "Atualizar pontuações",
   "scoring.refreshFailed":
     "Não foi possível atualizar as pontuações. Verifique sua seleção e suas permissões.",

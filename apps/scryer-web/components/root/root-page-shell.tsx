@@ -492,7 +492,8 @@ function MainContent({
   canManageLists: boolean;
 }) {
   const t = useTranslate();
-  const { apiExplorerEnabled } = useInstanceFeatures();
+  const { apiExplorerEnabled, experimentalFeaturesEnabled } =
+    useInstanceFeatures();
   const instanceFeaturesLoaded = useInstanceFeaturesLoaded();
   if (view === "api-explorer") {
     if (!canAccessApiExplorer(canManageSystemSettings, apiExplorerEnabled)) {
@@ -533,12 +534,19 @@ function MainContent({
       );
     }
     if (activitySection === "nfo") {
-      return <NfoRunsContainer key="activity-nfo" />;
+      if (experimentalFeaturesEnabled) {
+        return <NfoRunsContainer key="activity-nfo" />;
+      }
+      if (!instanceFeaturesLoaded) {
+        return <ViewLoadingFallback />;
+      }
     }
+    const shownSection =
+      activitySection === "nfo" ? "activity" : activitySection;
     return (
       <ActivityContainer
-        key={`activity-${activitySection}`}
-        activitySection={activitySection}
+        key={`activity-${shownSection}`}
+        activitySection={shownSection}
         canManageSystemSettings={canManageSystemSettings}
       />
     );

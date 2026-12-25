@@ -16253,6 +16253,8 @@ const tr: LocaleDictionary = {
     "Seçili başlıklar için NFO oluşturur.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "En az bir başlık seçin.",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO kuyruğu dolu.",
+  "error.reason.JOB_NFO_DISABLED":
+    "NFO oluşturmak için deneysel özelliklerin açık olması gerekir.",
 };
 
 export default tr;

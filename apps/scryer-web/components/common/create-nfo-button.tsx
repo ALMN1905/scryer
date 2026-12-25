@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { useJobRunToastsOptional } from "@/components/root/job-run-provider";
 import { useGlobalStatus } from "@/lib/context/global-status-context";
+import { useExperimentalFeaturesEnabled } from "@/lib/context/instance-features-context";
 import { useTranslate } from "@/lib/context/translate-context";
 import { userFacingGraphQlErrorMessage } from "@/lib/graphql/error-message";
 import { JOB_RUN_FIELDS } from "@/lib/graphql/queries";
@@ -21,6 +22,7 @@ const start = `mutation StartNfoGeneration($titleIds: [ID!]!, $replaceExisting: 
   startNfoGeneration(titleIds: $titleIds, replaceExisting: $replaceExisting) { ${JOB_RUN_FIELDS} }
 }`;
 
+/** Shown only while experimental features are on. */
 export function CreateNfoButton({
   titleIds,
   disabled = false,
@@ -34,6 +36,7 @@ export function CreateNfoButton({
   const client = useClient();
   const setStatus = useGlobalStatus();
   const jobRunToasts = useJobRunToastsOptional();
+  const experimentalFeaturesEnabled = useExperimentalFeaturesEnabled();
   const [open, setOpen] = React.useState(false);
   const [pending, setPending] = React.useState(false);
 
@@ -63,6 +66,8 @@ export function CreateNfoButton({
       setPending(false);
     }
   };
+
+  if (!experimentalFeaturesEnabled) return null;
 
   return (
     <>

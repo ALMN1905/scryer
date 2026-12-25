@@ -9064,6 +9064,7 @@ const ko: LocaleDictionary = {
     "선택한 작품의 NFO 파일을 생성합니다.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "제목을 하나 이상 선택하세요.",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO 대기열이 가득 찼습니다.",
+  "error.reason.JOB_NFO_DISABLED": "NFO를 만들려면 실험적 기능을 켜야 합니다.",
   "scoring.refreshSelected": "점수 새로 고침",
   "scoring.refreshFailed":
     "점수를 새로 고칠 수 없습니다. 선택 항목과 권한을 확인하세요.",

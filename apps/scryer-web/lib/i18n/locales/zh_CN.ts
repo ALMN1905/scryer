@@ -8262,6 +8262,7 @@ const zh_CN: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.description": "为选定的影片或剧集创建 NFO 文件。",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "请至少选择一个条目。",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO 队列已满。",
+  "error.reason.JOB_NFO_DISABLED": "创建 NFO 需要启用实验性功能。",
   "scoring.refreshSelected": "刷新分数",
   "scoring.refreshFailed": "无法刷新分数。请检查您的选择项目与权限。",
   "mediaFile.primary": "主要",

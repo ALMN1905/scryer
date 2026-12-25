@@ -9286,6 +9286,8 @@ const ja: LocaleDictionary = {
   "error.reason.JOB_NFO_SELECTION_REQUIRED":
     "タイトルを 1 つ以上選択してください。",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFOの待機列がいっぱいです。",
+  "error.reason.JOB_NFO_DISABLED":
+    "NFOの作成には実験的機能の有効化が必要です。",
   "scoring.refreshSelected": "スコアを更新",
   "scoring.refreshFailed":
     "スコアを更新できませんでした。選択内容と権限を確認してください。",

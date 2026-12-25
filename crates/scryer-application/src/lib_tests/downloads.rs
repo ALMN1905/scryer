@@ -32463,6 +32463,23 @@ async fn a_held_disc_import_lists_on_the_import_page_with_its_code() {
     );
 }
 
+/// NFO generation starts only with experimental features on.
+async fn set_nfo_experimental_features(app: &AppUseCase, enabled: bool) {
+    app.services
+        .config
+        .settings
+        .upsert_setting_json(
+            SETTINGS_SCOPE_SYSTEM,
+            crate::settings::keys::EXPERIMENTAL_FEATURES_ENABLED_KEY,
+            None,
+            enabled.to_string(),
+            "test",
+            None,
+        )
+        .await
+        .expect("store the experimental features switch");
+}
+
 /// Runs NFO generation for the titles and returns the finished run's summary.
 /// A run reads its user's stored permissions again when it starts, so the fixture's admin needs them stored.
 async fn store_nfo_actor_permissions(app: &AppUseCase, user: &User) {
@@ -32490,6 +32507,7 @@ async fn finished_nfo_run(
     replace_existing: bool,
 ) -> (crate::JobRunStatus, serde_json::Value) {
     store_nfo_actor_permissions(app, user).await;
+    set_nfo_experimental_features(app, true).await;
     let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
     let started = app
         .start_nfo_generation(user, ids, replace_existing)
@@ -32523,6 +32541,7 @@ async fn wait_for_nfo_run(
 #[tokio::test]
 async fn nfo_selection_has_no_upper_limit() {
     let fixture = fail_closed_pack_fixture().await;
+    set_nfo_experimental_features(&fixture.app, true).await;
     let many: Vec<String> = (0..2500).map(|n| format!("missing-title-{n}")).collect();
     let refused = fixture
         .app
@@ -32543,6 +32562,49 @@ async fn nfo_selection_has_no_upper_limit() {
         none.reason(),
         Some(crate::error_reasons::jobs::NFO_SELECTION_REQUIRED)
     );
+}
+
+/// The switch decides whether a run may start; it does not stop one that already did.
+#[tokio::test]
+async fn nfo_run_starts_only_with_experimental_features_on() {
+    let movie = nfo_movie_fixture().await;
+    let (app, user) = (&movie.fixture.app, &movie.fixture.user);
+    let ids = vec![movie.fixture.title.id.clone()];
+    store_nfo_actor_permissions(app, user).await;
+    let sidecar = movie.file.with_extension("nfo");
+
+    set_nfo_experimental_features(app, false).await;
+    let refused = app
+        .start_nfo_generation(user, ids.clone(), false)
+        .await
+        .expect_err("experimental features are off");
+    assert_eq!(
+        refused.reason(),
+        Some(crate::error_reasons::jobs::NFO_DISABLED)
+    );
+
+    set_nfo_experimental_features(app, true).await;
+    let mut runs = app.runtime.jobs.job_run_tracker.subscribe();
+    let worker = app.runtime.jobs.nfo_generation.worker.lock().await;
+    let canceled = app
+        .start_nfo_generation(user, ids.clone(), false)
+        .await
+        .expect("queue the first run");
+    let kept = app
+        .start_nfo_generation(user, ids, false)
+        .await
+        .expect("queue the second run");
+    set_nfo_experimental_features(app, false).await;
+    assert!(
+        app.cancel_nfo_generation(user, &canceled.id)
+            .await
+            .expect("a started run can still be canceled")
+    );
+    drop(worker);
+
+    let (_, summary) = wait_for_nfo_run(app, &mut runs, &kept.id).await;
+    assert_eq!(summary["written"], 1, "{summary}");
+    assert!(sidecar.exists(), "the run that had started still ends");
 }
 
 #[tokio::test]
@@ -32595,6 +32657,7 @@ async fn nfo_movie_fixture() -> NfoMovieFixture {
         ..Default::default()
     })
     .await;
+    set_nfo_experimental_features(&fixture.app, true).await;
     let folder = fixture.library_dir.path().join("Fail Closed Pack");
     std::fs::create_dir_all(&folder).expect("title folder");
     let file = folder.join("Fail Closed Pack.mkv");

@@ -16544,6 +16544,8 @@ const uk: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.description": "Створює NFO для вибраних назв.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Виберіть принаймні одну назву.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Черга NFO заповнена.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Для створення NFO потрібно ввімкнути експериментальні функції.",
 };
 
 export default uk;

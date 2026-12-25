@@ -6163,6 +6163,8 @@ const cs: LocaleDictionary = {
     "Vytvoří soubory NFO pro vybrané tituly.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Vyberte alespoň jeden titul.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Fronta NFO je plná.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Vytváření NFO vyžaduje zapnuté experimentální funkce.",
   "scoring.refreshSelected": "Obnovit skóre",
   "scoring.refreshFailed":
     "Skóre se nepodařilo obnovit. Zkontrolujte výběr a oprávnění.",

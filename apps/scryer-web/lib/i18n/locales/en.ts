@@ -9149,6 +9149,8 @@ const en: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.description": "Create NFOs for selected titles.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Select at least one title.",
   "error.reason.JOB_NFO_QUEUE_FULL": "The NFO queue is full.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Creating NFOs needs experimental features to be enabled.",
   "scoring.refreshSelected": "Refresh scores",
   "scoring.refreshFailed":
     "Could not refresh scores. Check your selection and permissions.",

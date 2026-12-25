@@ -16540,6 +16540,8 @@ const hu: LocaleDictionary = {
     "NFO-k létrehozása a kiválasztott címekhez.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Válasszon legalább egy címet.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Az NFO-sor megtelt.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Az NFO-k létrehozásához be kell kapcsolni a kísérleti funkciókat.",
 };
 
 export default hu;

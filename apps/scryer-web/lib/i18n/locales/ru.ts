@@ -12721,6 +12721,8 @@ const ru: LocaleDictionary = {
     "Создать файлы NFO для выбранных записей.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Выберите хотя бы одну запись.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Очередь создания NFO заполнена.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Для создания NFO нужно включить экспериментальные функции.",
   "scoring.refreshSelected": "Пересчитать баллы",
   "scoring.refreshFailed":
     "Не удалось пересчитать баллы. Проверьте выбранные элементы и права доступа.",

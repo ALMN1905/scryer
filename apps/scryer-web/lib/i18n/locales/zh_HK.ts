@@ -5733,6 +5733,7 @@ const zh_HK: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.description": "為所選影片或劇集建立 NFO 檔案。",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "請至少選擇一個項目。",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO 佇列已滿。",
+  "error.reason.JOB_NFO_DISABLED": "建立 NFO 需要啟用實驗性功能。",
   "scoring.refreshSelected": "重新整理分數",
   "scoring.refreshFailed": "無法重新整理分數。請檢查您的選取項目與權限。",
   "mediaFile.primary": "主要",

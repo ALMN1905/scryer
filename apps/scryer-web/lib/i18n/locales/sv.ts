@@ -16557,6 +16557,8 @@ const sv: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.description": "Skapa NFO-filer för valda titlar.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Välj minst en titel.",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO-kön är full.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Att skapa NFO-filer kräver att experimentella funktioner är aktiverade.",
 };
 
 export default sv;

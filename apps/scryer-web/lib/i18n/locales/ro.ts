@@ -16834,6 +16834,8 @@ const ro: LocaleDictionary = {
     "Creează fișiere NFO pentru titlurile selectate.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Selectați cel puțin un titlu.",
   "error.reason.JOB_NFO_QUEUE_FULL": "Coada NFO este plină.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Crearea fișierelor NFO necesită activarea funcțiilor experimentale.",
 };
 
 export default ro;

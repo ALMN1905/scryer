@@ -16475,6 +16475,8 @@ const fi: LocaleDictionary = {
     "Luo NFO-tiedostot valituille nimikkeille.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Valitse vähintään yksi nimike.",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO-jono on täynnä.",
+  "error.reason.JOB_NFO_DISABLED":
+    "NFO-tiedostojen luonti edellyttää, että kokeelliset ominaisuudet ovat käytössä.",
 };
 
 export default fi;

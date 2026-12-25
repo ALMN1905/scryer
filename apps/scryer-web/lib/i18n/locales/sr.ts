@@ -16522,6 +16522,8 @@ const sr: LocaleDictionary = {
   "jobs.builtin.NfoGeneration.description": "Прави NFO за изабране наслове.",
   "error.reason.JOB_NFO_SELECTION_REQUIRED": "Изаберите бар један наслов.",
   "error.reason.JOB_NFO_QUEUE_FULL": "NFO ред је пун.",
+  "error.reason.JOB_NFO_DISABLED":
+    "Прављење NFO датотека захтева укључене експерименталне функције.",
 };
 
 export default sr;
