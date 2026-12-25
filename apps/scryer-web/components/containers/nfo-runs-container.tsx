@@ -2,6 +2,7 @@ import * as React from "react";
 import { useClient } from "urql";
 
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useGlobalStatus } from "@/lib/context/global-status-context";
 import { useTranslate } from "@/lib/context/translate-context";
 import { userFacingGraphQlErrorMessage } from "@/lib/graphql/error-message";
@@ -93,9 +94,9 @@ export function NfoRunsContainer() {
   });
 
   return (
-    <div className="space-y-3 p-4">
+    <Card className="space-y-3">
       {error && (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className="text-[var(--scry-danger-text)]">
           {error}
         </p>
       )}
@@ -159,7 +160,9 @@ export function NfoRunsContainer() {
                 {title.reasonKeys.map((key) => (
                   <span
                     key={key}
-                    className={title.failed > 0 ? "text-destructive" : ""}
+                    className={
+                      title.failed > 0 ? "text-[var(--scry-danger-text)]" : ""
+                    }
                   >
                     {t(key)}
                   </span>
@@ -174,6 +177,6 @@ export function NfoRunsContainer() {
           )}
         </details>
       ))}
-    </div>
+    </Card>
   );
 }
